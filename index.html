@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="안가본절">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>window.HOSTED="2026.12.31 23:24";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
+<script>window.HOSTED="2026.12.31 23:38";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
 <style>
 @font-face{font-family:Pretendard;font-weight:400 500;font-display:swap;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}
 @font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}
@@ -26,7 +26,7 @@ h1,h2,h3,p{margin:0}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+:focus-visible{outline:none}.kbd :focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 svg{display:block}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .num{font-variant-numeric:tabular-nums}
@@ -65,7 +65,7 @@ dl{margin:0}
 .sel{position:relative;display:inline-flex;align-items:center;gap:3px;color:var(--tint);min-height:44px}
 .sel .ic{width:15px;height:15px;stroke-width:2.4}
 .sel select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer}
-.sel:focus-within{outline:2px solid var(--tint);outline-offset:2px;border-radius:8px}
+.kbd .sel:focus-within{outline:2px solid var(--tint);outline-offset:2px;border-radius:8px}
 .big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:26px;font-weight:600;background:var(--tint);color:#1c1100}
 .big.g{background:var(--fill);color:var(--tint)}
 .big:disabled{opacity:.4}
@@ -140,7 +140,6 @@ svg text{font-family:inherit;letter-spacing:-.01em;pointer-events:none}
 .card time{font-size:15px;color:var(--l2)}.card .wr{margin-top:3px;white-space:pre-wrap;line-height:26px}
 .sec{font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.02em;margin:32px 4px 12px}
 input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var(--fill);border-radius:10px;height:36px;padding:0 12px;font-size:16px;color:var(--l1);min-width:134px;text-align:center}
-.log .in{align-items:flex-start;padding-block:13px}.log .lamp{align-self:flex-start;margin-top:14px}.log b{font-weight:600;display:flex;justify-content:space-between;gap:10px}.log time{font-weight:400;font-size:15px;color:var(--l2);flex:none}.log p{margin-top:4px;line-height:24px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sf{display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:2;background:linear-gradient(#000 82%,transparent);margin:0 -16px;padding:calc(var(--st) + 12px) 16px 14px}
 #search{padding-top:0}
 .sf label{flex:1;display:flex;align-items:center;gap:8px;height:44px;border-radius:22px;background:var(--sh);padding:0 14px;color:var(--l3)}.sf input{flex:1;border:0;background:none;outline:0;color:#fff;height:44px;font-size:17px;appearance:none;-webkit-appearance:none}.sf label:focus-within{box-shadow:0 0 0 2px rgba(255,179,64,.55)}
@@ -218,7 +217,6 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
 .fold{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:0 4px;text-align:start;position:sticky;top:calc(-1*(var(--st) + 20px));z-index:2;background:#000}.fold b{flex:1;font-size:22px;font-weight:700;letter-spacing:-.02em}.fold .num{color:var(--l2);font-size:15px}.fold .ch{width:17px;height:17px;color:#8e8e93;stroke-width:2.4;transition:transform .25s var(--sp);transform:rotate(90deg)}.fold[aria-expanded=true] .ch{transform:rotate(-90deg)}
 .fd{padding-bottom:20px}.fd .gh:first-child{margin-top:2px}
 .sf2{margin:0;font-weight:400}.sf2 button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 4px 0 14px;text-align:start;font-size:16px}.sf2 b{flex:1;font-weight:600;color:var(--l1)}.sf2 .num{color:var(--l2);font-size:15px}.sf2 .ch{width:15px;height:15px;color:#8e8e93;stroke-width:2.4;transform:rotate(90deg);margin-right:1px}.sf2 [aria-expanded=true] .ch{transform:rotate(-90deg)}.fd ul+.sf2{margin-top:6px}
-#log .log p{-webkit-line-clamp:2}
 .qbar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:14px 8px 4px;flex:none}.card .qbar{margin:12px 0 2px}.qbar i{display:block;height:100%;border-radius:3px;background:var(--tint);transition:width .3s}.qbar.run i{transition:none;animation:qr 1.3s ease-in-out infinite alternate}@keyframes qr{from{transform:translateX(-20%)}to{transform:translateX(255%)}}
 #home .so{position:absolute;z-index:2;right:16px;bottom:calc(var(--tab) + 86px);width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:#fff}#home .so .ic{width:20px;height:20px}
 @media (min-width:592px){#home .so{right:calc(50% - 280px)}}
@@ -252,6 +250,12 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
 .lg .set small{font-size:17px}.lg .set b{font-size:18px}
 /* 긴 목록은 시트 맨 아래까지 이어서 흐르게: 아래 여백은 목록 안에 둔다 */
 #mo:not(.kb) .bx{padding-bottom:0}#mo:not(.kb) .bd{padding-bottom:calc(18px + var(--sb))}#mo .bs{overflow:visible;flex:none;padding-bottom:0}#mo .bx::after{z-index:-1}
+/* 기록: 절 이름 줄과 메모지 */
+.lt2{display:flex;gap:8px;margin-top:14px}.lt2 .sg{flex:1;min-width:0;margin:0}.lt2.st{flex-direction:column}.lt2.st .od{align-self:flex-end}.od{display:flex;align-items:center;gap:3px;flex:none;min-height:40px;padding:0 8px 0 10px;color:var(--tint);font-size:16px}.od .ic{width:16px;height:16px;stroke-width:2.4}
+.log{list-style:none;margin:0;padding:0 4px}.en{display:block;padding:11px 0;color:inherit;text-decoration:none}.en:active{opacity:.6}
+.eh{display:flex;align-items:center;gap:8px;min-height:26px}.eh .lamp{width:22px;height:22px;flex:none;margin:0}.eh b{font-size:17px;font-weight:600;flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eh small{flex:1;min-width:0;font-size:15px;color:var(--l3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eh time{flex:none;font-size:15px;color:var(--l2);font-variant-numeric:tabular-nums}
+.en .note{margin-top:9px}.en .note .nt+.wr{margin-top:3px}.en .note .wr{margin-top:0;font-size:16px;line-height:25px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nm2{display:block;margin:8px 0 0 4px;font-size:15px;color:var(--tint)}
+.sf2 button{padding:0 4px}.sf2 b{font-size:15px;color:var(--l2)}.fd{padding-bottom:14px}
 </style>
 </head>
 <body>
@@ -852,15 +856,18 @@ let logBy=ls.get('logBy')==='area'?'area':'date',fold={date:null,area:null},sub=
 function drawLog(){
   const F=Object.entries(PP.p);if(logWho&&logWho!=='me'&&!PP.p[logWho])logWho='';
   const B=[['me',myName(),S],...F.map(([k,p])=>[k,p.name,p.recs])].filter(b=>!logWho||b[0]===logWho);
-  const L=B.flatMap(([k,nm,R])=>Object.entries(R).filter(([id,r])=>ID[id]&&(r.v||r.notes?.length)).map(([id,r])=>[ID[id],norm(r),F.length?nm:'',k])).sort((a,b)=>last(b[1]).localeCompare(last(a[1]))||b[1].u-a[1].u),n=cnt(T);
+  const L=B.flatMap(([k,nm,R])=>Object.entries(R).filter(([id,r])=>ID[id]&&(r.v||r.notes?.length)).map(([id,r])=>[ID[id],norm(r),F.length&&!logWho?nm:'',k])).sort((a,b)=>last(b[1]).localeCompare(last(a[1]))||b[1].u-a[1].u),n=cnt(T);
   const W=[['','전체'],['me',myName()],...F.map(([k,p])=>[k,p.name])],area=logBy==='area',by=(l,f)=>{const o=new Map();for(const x of l){const k=f(x);o.has(k)||o.set(k,[]);o.get(k).push(x)}return o},uq=l=>new Set(l.map(x=>x[0].id)).size;
-  const row=([t,r,nm])=>{const m=[...r.notes].sort((a,b)=>b.date.localeCompare(a.date))[0],sub=[area?'':gn(t),nm].filter(Boolean).join(', ');return `<li><a class="row" href="#${t.id}" data-go="${t.id}">${lamp(r.v)}<span class="in"><span class="tx"><b>${esc(t.n)}<time>${area&&last(r)?last(r).slice(2,10).replaceAll('-','.'):fd(last(r))}</time></b>${sub?`<small>${esc(sub)}</small>`:''}${m?`<p>${esc(m.text)}</p>`:''}</span></span></a></li>`};
+  /* 절 하나에 한 칸: 이름 줄 아래에 글을 메모지로 붙인다. 함께 다녀온 절은 두 사람 글을 한 칸에 모은다 */
+  const dd=(s,m)=>!s?'':area?s.slice(2,10).replaceAll('-','.'):m?fd(s):+s.slice(8,10)+'일';
+  const cell=g=>{const t=g[0][0],day=g.map(x=>last(x[1])).sort().pop(),N=g.flatMap(([,r,nm,k])=>r.notes.map(n=>({...n,nm,o:k!=='me'}))).sort((a,b)=>b.date.localeCompare(a.date)||a.o-b.o),quiet=[...new Set(g.filter(x=>!x[1].notes.length&&x[2]).map(x=>x[2]))].join(', '),sub=[area?'':gn(t),quiet].filter(Boolean).join(', ');
+    return `<li><a class="en ${N.length?'':'nn'}" href="#${t.id}" data-go="${t.id}"><span class="eh">${lamp(g.some(x=>x[1].v))}<b>${esc(t.n)}</b><small>${esc(sub)}</small><time>${dd(day)}</time></span>${N.slice(0,2).map(n=>`<span class="note ${n.o?'ot':''}">${n.nm||n.date!==day?`<span class="nt"><time>${n.nm?`<b>${esc(n.nm)}</b> `:''}${n.date!==day?dd(n.date,1):''}</time></span>`:''}<span class="wr">${esc(n.text)}</span></span>`).join('')}${N.length>2?`<span class="nm2">글 ${N.length-2}개 더 있어요</span>`:''}</a></li>`};
   let G=area?by(L,x=>x[0].s):by(L,x=>last(x[1]).slice(0,4)||'날짜 없음');if(area)G=new Map(Object.keys(SL).filter(k=>G.has(k)).map(k=>[k,G.get(k)]));
   const O=L.length?fold[logBy]??=new Set(L.length<=12?G.keys():area?[]:[...G.keys()].slice(0,1)):new Set;
-  const inner=(k,l)=>[...(area?[...by(l,x=>x[0].g)].sort((a,b)=>a[0].localeCompare(b[0],'ko')):by(l,x=>last(x[1]).slice(0,7)))].map(([h,q],i)=>{const key=logBy+k+h,on=sub[key]??(l.length<=20||i===0);return `<h3 class="sf2"><button data-act="fs" data-k="${esc(key)}" aria-expanded="${on}"><b>${area?esc(h):h?+h.slice(5)+'월':'날짜 없음'}</b><span class="num">${area?`${nf(uq(q))}/${nf(T.filter(t=>t.s===k&&t.g===h).length)}`:`${nf(uq(q))}곳`}</span>${CH}</button></h3>${on?`<ul class="gr log">${q.map(row).join('')}</ul>`:''}`}).join('');
-  $('log').innerHTML=`<div class="hdr"><h1 class="lt">기록</h1>${window.HOSTED?`<button class="cir glass tap" data-act="qr" aria-label="QR로 주고받기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 16h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg></button>`:''}<a class="cir glass tap" href="#search" data-go="search" aria-label="절 찾기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a></div><div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><b style="font-weight:600">${F.length?'함께 ':''}${nf(n)}곳에 등을 켰어요</b><span class="num" style="font-size:15px;color:var(--l2)">남은 절 ${nf(T.length-n)}곳</span></div>${bar(n,T.length)}</div>
-  ${F.length?`<div class="sg" role="group" aria-label="누구의 기록" style="--n:${W.length};--i:${W.findIndex(w=>w[0]===logWho)};margin-top:14px">${W.map(w=>`<button data-act="lw" data-w="${esc(w[0])}" aria-pressed="${w[0]===logWho}">${esc(w[1])}</button>`).join('')}</div>`:''}
-  ${L.length?`<div class="sg" role="group" aria-label="보는 순서" style="--n:2;--i:${area?1:0};margin-top:10px"><button data-act="lb" data-b="date" aria-pressed="${!area}">날짜순</button><button data-act="lb" data-b="area" aria-pressed="${area}">지역순</button></div><div class="folds">`:''}
+  const inner=(k,l)=>[...(area?[...by(l,x=>x[0].g)].sort((a,b)=>a[0].localeCompare(b[0],'ko')):by(l,x=>last(x[1]).slice(0,7)))].map(([h,q],i)=>{const key=logBy+k+h,on=sub[key]??(l.length<=20||i===0);return `<h3 class="sf2"><button data-act="fs" data-k="${esc(key)}" aria-expanded="${on}"><b>${area?esc(h):h?+h.slice(5)+'월':'날짜 없음'}</b><span class="num">${area?`${nf(uq(q))}/${nf(T.filter(t=>t.s===k&&t.g===h).length)}`:`${nf(uq(q))}곳`}</span>${CH}</button></h3>${on?`<ul class="log">${[...by(q,x=>x[0].id).values()].map(cell).join('')}</ul>`:''}`}).join('');
+  $('log').innerHTML=`<div class="hdr"><h1 class="lt">기록</h1>${window.HOSTED?`<button class="cir glass tap" data-act="qr" aria-label="QR로 주고받기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 16h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg></button>`:''}<a class="cir glass tap" href="#search" data-go="search" aria-label="절 찾기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a></div><div class="card"><div style="display:flex;flex-wrap:wrap;gap:2px 12px;white-space:nowrap;justify-content:space-between;align-items:baseline;margin-bottom:12px"><b style="font-weight:600">${F.length?'함께 ':''}${nf(n)}곳에 등을 켰어요</b><span class="num" style="font-size:15px;color:var(--l2)">남은 절 ${nf(T.length-n)}곳</span></div>${bar(n,T.length)}</div>
+  ${F.length&&L.length||logWho?`<div class="lt2 ${W.length>3||W.map(w=>w[1]).join('').length>12?'st':''}"><div class="sg" role="group" aria-label="누구의 기록" style="--n:${W.length};--i:${W.findIndex(w=>w[0]===logWho)}">${W.map(w=>`<button data-act="lw" data-w="${esc(w[0])}" aria-pressed="${w[0]===logWho}">${esc(w[1])}</button>`).join('')}</div><button class="od tap" data-act="lb" data-b="${area?'date':'area'}" aria-label="${area?'지역순':'날짜순'}, 눌러서 바꾸기">${area?'지역순':'날짜순'}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4"/></svg></button></div>`:L.length?`<div class="sg" role="group" aria-label="보는 순서" style="--n:2;--i:${area?1:0};margin-top:14px"><button data-act="lb" data-b="date" aria-pressed="${!area}">날짜순</button><button data-act="lb" data-b="area" aria-pressed="${area}">지역순</button></div>`:''}
+  ${L.length?`<div class="folds">`:''}
   ${[...G].map(([k,l])=>`<section><button class="fold" data-act="fo" data-k="${esc(k)}" aria-expanded="${O.has(k)}"><b>${/^\d/.test(k)?k+'년':esc(k)}</b><span class="num">${area?`${nf(uq(l))}/${nf(T.filter(t=>t.s===k).length)}`:`${nf(uq(l))}곳`}</span>${CH}</button>${O.has(k)?`<div class="fd">${inner(k,l)}</div>`:''}</section>`).join('')||'<p style="padding:44px 24px;text-align:center;color:var(--l2)">다녀온 절에 등을 켜면 여기에 모여요.</p>'}${L.length?'</div>':''}`;
 }
 /* 설정: 함께 보기, 화면, 백업 */
@@ -1077,6 +1084,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mo)cancel();const g
 $('rs2').onchange=e=>goSide(e.target.value);
 $('gs').onchange=e=>{R.g=e.target.value;drawRegion(R.s);$('list').scrollTop=0;if(R.det===2)setDet(1);fly(target(R.g))};
 addEventListener('hashchange',route);
+/* 초점 테두리는 키보드로 옮겨 다닐 때만 보인다 */
+addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('kbd')},true);addEventListener('pointerdown',()=>document.documentElement.classList.remove('kbd'),true);
 /* 다른 창(브라우저와 앱)에서 적은 기록을 바로 이어받는다 */
 function sync(){let ch=pull();const p=ls.get(PK);if(p&&p!==JSON.stringify(PP))try{PP=cleanPeople(JSON.parse(p));ch=true;cur.stale=true}catch{}if(ch&&T.length&&!mo)refresh()}
 addEventListener('storage',e=>{if(e.key===null||e.key.endsWith(KEY)||e.key.endsWith(PK))sync()});
