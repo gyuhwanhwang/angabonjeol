@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="안가본절">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>window.HOSTED=1;if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js")</script>
+<script>window.HOSTED=1;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js")</script>
 <style>
 @font-face{font-family:Pretendard;font-weight:400 500;font-display:swap;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}
 @font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}
@@ -571,13 +571,15 @@ function drawTemple(id,intro){
 }
 
 /* ---------- 글쓰기 시트 ---------- */
-let mo=null,back,byeT;
+let mo=null,back,byeT,watch=null;
 function modal(html,o,full){
   clearTimeout(byeT);if(!mo)back=document.activeElement;mo=o;const m=$('mo'),i=html.indexOf('</div>')+6;
   m.className='';m.innerHTML=`<div class="bk" data-act="mx"></div><div class="bx ${full?'full2':''}" tabindex="-1"><div class="hdl">${html.slice(0,i)}</div><div class="bd">${html.slice(i)}</div></div>`;
+  /* 갤럭시의 뒤로 가기는 화면을 넘기지 않고 시트만 닫는다 */
+  if(!watch&&window.CloseWatcher){watch=new CloseWatcher();watch.onclose=()=>{watch=null;cancel()}}
   m.hidden=false;$('toast').hidden=true;$('tab').classList.add('off');fitKb();m.querySelector('.bx').focus({preventScroll:true});
 }
-function close(){if(!mo)return;const m=$('mo');mo=null;document.activeElement?.blur?.();m.classList.remove('dr');m.classList.add('bye');if(!$('pick').classList.contains('run'))$('tab').classList.remove('off');
+function close(){if(!mo)return;const m=$('mo');mo=null;const cw=watch;watch=null;if(cw){cw.onclose=null;cw.destroy()}document.activeElement?.blur?.();m.classList.remove('dr');m.classList.add('bye');if(!$('pick').classList.contains('run'))$('tab').classList.remove('off');
   byeT=setTimeout(()=>{m.hidden=true;m.innerHTML='';m.className=''},quiet.matches?0:300);back?.isConnected&&back.focus({preventScroll:true})}
 /* 키보드가 올라오면 보이는 영역에 시트를 맞추고, 브라우저가 화면을 밀어 올린 것은 되돌린다 */
 const vv=window.visualViewport;
@@ -617,7 +619,7 @@ function drawLog(){
   ${F.length?`<div class="sg" role="group" aria-label="누구의 기록" style="--n:${W.length};--i:${W.findIndex(w=>w[0]===logWho)};margin-top:14px">${W.map(w=>`<button data-act="lw" data-w="${esc(w[0])}" aria-pressed="${w[0]===logWho}">${esc(w[1])}</button>`).join('')}</div>`:''}
   ${Object.keys(Y).sort().reverse().map(y=>`<h2 class="sec">${/^\d/.test(y)?y+'년':y}</h2><ul class="gr log">${Y[y].map(([t,r,nm])=>{const m=[...r.notes].sort((a,b)=>b.date.localeCompare(a.date))[0];return `<li><a class="row" href="#${t.id}" data-go="${t.id}">${lamp(r.v)}<span class="in"><span class="tx"><b>${esc(t.n)}<time>${fd(last(r))}</time></b><small>${esc(gn(t))}${nm?`, ${esc(nm)}`:''}</small>${m?`<p>${esc(m.text)}</p>`:''}</span></span></a></li>`}).join('')}</ul>`).join('')||'<p style="padding:44px 24px;text-align:center;color:var(--l2)">다녀온 절에 등을 켜면 여기에 모여요.</p>'}
   ${together()}
-  <h2 class="sec">설정</h2><div class="gr"><button class="row" role="switch" aria-checked="${big}" data-act="lg"><span class="in"><span class="tx"><b>글자 크게</b></span><span class="sw"></span></span></button></div>
+  <h2 class="sec">설정</h2><div class="gr"><button class="row" role="switch" aria-checked="${big}" data-act="lg"><span class="in"><span class="tx"><b>글자 크게</b></span><span class="sw"></span></span></button>${window.HOSTED&&!alone()?`<button class="row" data-act="guide"><span class="in"><span class="tx"><b>홈 화면에 추가하는 방법</b></span>${CH}</span></button>`:''}</div>
   <h2 class="sec">백업</h2><div class="gr"><button class="row" data-act="bout"><span class="in"><span class="tx"><b>기록 내보내기</b></span>${CH}</span></button><button class="row" data-act="bin"><span class="in"><span class="tx"><b>기록 불러오기</b></span>${CH}</span></button></div><p class="foot" id="saved"></p>
   <p class="foot" style="margin-top:14px">절 목록은 문화체육관광부 전통사찰 현황(2026년 6월)의 지정 사찰과 한국관광공사 관광정보의 일반 사찰을 합친 것으로, 전국의 모든 절이 들어 있지는 않아요. 경계는 통계청 2018년 자료, 고속도로는 © OpenStreetMap 기여자 자료입니다.</p>`;
   $('saved').textContent=sv;
@@ -768,18 +770,21 @@ const act={
   async bfile(){try{if(await saveFile(mo.f))close()}catch{toast('파일로 저장하지 못했어요. 복사하기를 눌러 주세요')}},
   async bcopy(){if(await copy(backup()))close(),toast('복사했어요. 메모나 카톡에 붙여 넣어 두세요')},
   bin(){takeSheet('기록 불러오기',"내보내 둔 기록을 복사하거나 파일로 준비해 주세요. 지금 기록에 더해지고, 같은 절은 더 최근 기록이 남아요.")},
-  hello(){ls.set('hello','1');close()},
+  hello(){ls.set('hello','1');close()},guide(){guide()},
+  async ins(){const e=window.BIP;if(!e)return;window.BIP=null;e.prompt();const r=await e.userChoice;if(r.outcome==='accepted'){ls.set('hello','1');close();toast('설치하고 있어요. 이제 홈 화면의 등불 아이콘으로 열어 주세요')}else if($('ins'))$('ins').hidden=true},
   ...shareAct,
   lg(b){big=!big;ls.set('big',big?'1':null);document.documentElement.classList.toggle('lg',big);b.setAttribute('aria-checked',big)},
   draw(){startPick()},again(){resetPick();startPick()},snd(){sound=!sound;ls.set('sound',sound?'1':'0');sndIcon()},scope(){resetPick()},
 };
 
 /* ---------- 처음 열 때(따로 올린 주소에서만): 홈 화면에 추가 안내 ---------- */
-function welcome(){
-  if(!window.HOSTED||matchMedia('(display-mode:standalone)').matches||navigator.standalone||ls.get('hello')||!/iPhone|iPad|Android/i.test(navigator.userAgent))return;
-  const ip=/iPhone|iPad/i.test(navigator.userAgent);
-  modal(`<div class="mh"><span></span><h2 id="mt">홈 화면에 추가해 주세요</h2><span></span></div><p style="color:var(--l2);font-size:15px;line-height:22px;margin:0 4px 14px">앱처럼 바로 열리고, 인터넷이 안 되는 산속에서도 쓸 수 있어요. 기록을 남기기 전에 먼저 추가해 주세요.</p><ol class="how">${(ip?['화면 아래나 위의 <b>공유</b> 버튼을 눌러요.','<b>홈 화면에 추가</b>를 골라요.','홈 화면의 등불 아이콘으로 열어요.']:['오른쪽 위 <b>⋮</b> 버튼을 눌러요.','<b>홈 화면에 추가</b>를 골라요.','홈 화면의 등불 아이콘으로 열어요.']).map(x=>`<li>${x}</li>`).join('')}</ol><div class="snd"><button class="big tap" data-act="hello">알겠어요</button></div>`,{});
+const alone=()=>matchMedia('(display-mode:standalone)').matches||!!navigator.standalone,UA=navigator.userAgent;
+function guide(){
+  const w=/iPhone|iPad/i.test(UA)?['화면 아래나 위의 <b>공유</b> 버튼을 눌러요.','<b>홈 화면에 추가</b>를 골라요.']:/SamsungBrowser/i.test(UA)?['화면 구석의 메뉴 버튼(<b>☰</b> 또는 <b>⋮</b>)을 눌러요.','<b>현재 페이지 추가</b>를 눌러요.','<b>웹 앱으로 설치</b>를 골라요. 없으면 <b>홈 화면</b>을 골라요.']:/Android/i.test(UA)?['오른쪽 위 <b>⋮</b> 버튼을 눌러요.','<b>앱 설치</b>나 <b>홈 화면에 추가</b>를 골라요.']:['브라우저 메뉴에서 <b>앱 설치</b>나 <b>홈 화면에 추가</b>를 골라요.'];
+  modal(`<div class="mh"><span></span><h2 id="mt">홈 화면에 추가해 주세요</h2><span></span></div><p style="color:var(--l2);font-size:15px;line-height:22px;margin:0 4px 14px">앱처럼 바로 열리고, 인터넷이 안 되는 산속에서도 쓸 수 있어요. 기록을 남기기 전에 먼저 추가해 주세요.</p><div class="snd" id="ins" style="margin:0 0 14px" ${window.BIP?'':'hidden'}><button class="big tap" data-act="ins">바로 설치하기</button></div><ol class="how">${[...w,'홈 화면의 등불 아이콘으로 열어요.'].map(x=>`<li>${x}</li>`).join('')}</ol><div class="snd"><button class="big g tap" data-act="hello">알겠어요</button></div>`,{});
 }
+window.onBIP=()=>{if($('ins'))$('ins').hidden=false};
+function welcome(){if(window.HOSTED&&!alone()&&!ls.get('hello')&&/iPhone|iPad|Android/i.test(UA))guide()}
 
 /* ---------- 화면 이동 ---------- */
 const V=['home','region','temple','pick','log','search'],DEP={home:0,pick:0,log:0,search:0,region:1,temple:2},pos={};let hist=0,isBack=false;
