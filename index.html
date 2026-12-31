@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="안가본절">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>window.HOSTED="2026.12.31 22:48";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
+<script>window.HOSTED="2026.12.31 23:03";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
 <style>
 @font-face{font-family:Pretendard;font-weight:400 500;font-display:swap;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}
 @font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}
@@ -241,6 +241,8 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
 .qst,.foot,#mo p,#toast,.dsc,.wr,.fr small{word-break:keep-all;overflow-wrap:anywhere}.qst{white-space:pre-line}.qst,#mo p,#toast span{text-wrap:balance}#mo .card p{text-wrap:pretty}
 #log p,#qr p{text-wrap:balance;word-break:keep-all}#log .log p{text-wrap:wrap}
 #toast.glass{background:rgba(48,48,51,.97)}
+.inc{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 4px;margin:0 0 10px;color:#fff;font-size:16px;text-align:left}
+.bn{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 8px;color:var(--tint);font-size:15px;line-height:20px}.bn .lamp{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -267,6 +269,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
   <p class="tick" id="tk" aria-hidden="true"></p>
   <section class="set glass ui"><div class="sg" id="psc" role="group" aria-label="뽑을 범위" style="--n:2"><button data-p="all">전국</button><button data-p="reg">지역</button></div>
     <div class="pr" id="pr"><p id="pc"></p><label class="sel" id="s1"><span></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4"/></svg><select id="ps" aria-label="시도"></select></label><label class="sel" id="s2"><span></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4"/></svg><select id="pg" aria-label="시군구"></select></label></div>
+    <button class="inc" role="switch" data-act="inc" id="inc"><span>가본 절도 포함</span><span class="sw"></span></button>
     <button class="big tap" data-act="draw" id="dr"></button></section>
   <section class="rs" id="rs" aria-live="polite"></section>
 </main>
@@ -883,15 +886,17 @@ $('q').addEventListener('input',()=>{findS='';find()});
 let sound=ls.get('sound')!=='0';
 const K={sc:'all',s:'',g:'',t:null,ph:'idle',t0:0,raf:0,L:[],P:[],spr:null,last:''};
 const sndIcon=()=>{$('snd').innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.5v-13L7.500 9.5H4Z"/>${sound?'<path d="M15.500 9.2a4 4 0 0 1 0 5.6M18 6.8a7.500 7.5 0 0 1 0 10.4"/>':'<path d="m16 9.5 5 5M21 9.5l-5 5"/>'}</svg>`;$('snd').setAttribute('aria-label',sound?'소리 끄기':'소리 켜기')};
-const pool=()=>T.filter(t=>!been(t.id)&&(K.sc==='all'||t.s===K.s&&(!K.g||t.g===K.g)));
+/* 가본 절도 함께 뽑을지 */
+let inc=ls.get('inc')==='1';const can=t=>inc||!been(t.id);
+const pool=()=>T.filter(t=>can(t)&&(K.sc==='all'||t.s===K.s&&(!K.g||t.g===K.g)));
 function pickUI(){
-  sndIcon();if(!K.s)K.s='서울';const reg=K.sc==='reg',a=of(K.s),n=pool().length,left=q=>q.filter(t=>!been(t.id)).length;
+  sndIcon();if(!K.s)K.s='서울';const reg=K.sc==='reg',a=of(K.s),n=pool().length,left=q=>q.filter(can).length;$('inc').setAttribute('aria-checked',inc);
   [...$('psc').children].forEach((b,i)=>{const p=b.dataset.p===K.sc;b.setAttribute('aria-pressed',p);if(p)$('psc').style.setProperty('--i',i)});
   $('pc').hidden=reg;$('pc').textContent='시·도 구분 없이 전국에서 뽑아요';$('s1').hidden=!reg;
   $('ps').innerHTML=Object.keys(SL).map(s=>`<option value="${s}" ${s===K.s?'selected':''}>${s}  ${left(of(s))}곳</option>`).join('');$('s1').firstElementChild.textContent=K.s;
   const gs=[...new Set(a.map(t=>t.g))];$('s2').hidden=!reg||gs.length<2;
   $('pg').innerHTML='<option value="">시군구 전체</option>'+gs.map(g=>`<option value="${esc(g)}" ${g===K.g?'selected':''}>${esc(g)}  ${left(a.filter(t=>t.g===g))}곳</option>`).join('');$('s2').firstElementChild.textContent=K.g||'시군구 전체';
-  $('dr').disabled=!n;$('dr').textContent=n?`안 가본 절 ${nf(n)}곳에서 뽑기`:'여기는 모두 다녀왔어요';
+  $('dr').disabled=!n;$('dr').textContent=n?`${inc?'절':'안 가본 절'} ${nf(n)}곳에서 뽑기`:'여기는 모두 다녀왔어요';
 }
 $('ps').onchange=e=>{K.s=e.target.value;K.g='';pickUI()};$('pg').onchange=e=>{K.g=e.target.value;pickUI()};
 /* 소리: 목탁과 범종 */
@@ -976,7 +981,7 @@ function burst(){
 }
 function startPick(){
   const p=pool();if(!p.length)return;const u=new Uint32Array(1);let t;do{crypto.getRandomValues(u);t=p[u[0]%p.length]}while(p.length>1&&t.id===K.last);
-  K.t=t;K.last=t.id;K.P=[];K.hi=0;K.rung=0;if(sound)ac();
+  K.t=t;K.b=been(t.id);K.last=t.id;K.P=[];K.hi=0;K.rung=0;if(sound)ac();
   if(quiet.matches){K.t0=performance.now()/1000-30;K.C=K.L.find(l=>l.r===1);K.Y=CH2*.34;show();kick();return}
   const mid=K.L.filter(l=>l.r===1||l.r===2),near=K.L.filter(l=>l.r<5&&l.x>0&&l.x<CW);K.C=mid.reduce((a,b)=>Math.abs(b.x-CW/2)+b.r<Math.abs(a.x-CW/2)+a.r?b:a);
   K.seq=[];let c=near[0];for(let i=0;i<=N;i++){const o=near.filter(l=>l!==c&&l!==K.C&&(i<N-6||l.r>0&&l.r<4));c=o[Math.floor(Math.random()*o.length)];K.seq.push(c)}
@@ -985,11 +990,11 @@ function startPick(){
 }
 function show(){
   const t=K.t;K.ph='res';$('tk').textContent='';$('pick').classList.remove('run');$('tab').classList.remove('off');
-  $('rs').innerHTML=`<h2 ${t.n.length>7?'style="font-size:28px;line-height:38px"':''}>${esc(t.n)}</h2><button class="pm tap" data-go="${t.id}" aria-label="${esc(gn(t))} 위치 지도">${geo(t,Math.min(CW-32,480),CH2<680?112:160,0)}</button><div class="bt"><button class="big g tap" data-act="again">다시 뽑기</button><button class="big tap" data-go="${t.id}">자세히 보기</button></div><button class="more" data-act="scope" style="font-size:15px;margin-top:8px;min-height:36px">범위 바꾸기</button>`;
+  $('rs').innerHTML=`<h2 ${t.n.length>7?'style="font-size:28px;line-height:38px"':''}>${esc(t.n)}</h2>${been(t.id)?`<p class="bn">${lamp(true)}${(d=>d?fd(d,1)+'에 다녀온 절':'다녀온 절')([rec(t.id),...folks().map(p=>p.recs[t.id])].filter(r=>r?.v&&r.at).map(r=>r.at).sort().pop())}</p>`:''}<button class="pm tap" data-go="${t.id}" aria-label="${esc(gn(t))} 위치 지도">${geo(t,Math.min(CW-32,480),CH2<680?112:160,0)}</button><div class="bt"><button class="big g tap" data-act="again">다시 뽑기</button><button class="big tap" data-go="${t.id}">자세히 보기</button></div><button class="more" data-act="scope" style="font-size:15px;margin-top:8px;min-height:36px">범위 바꾸기</button>`;
   zoomIn($('rs'),t,1100);requestAnimationFrame(()=>$('pick').classList.add('res'));
 }
 function resetPick(){K.ph='idle';K.P=[];K.C=null;K.t=null;$('pick').classList.remove('run','res');$('tab').classList.remove('off');pickUI();kick()}
-function openPick(){K.spr??=sprites();layout();if(K.ph==='run')K.ph='idle';if(K.ph==='res'&&(!K.t||been(K.t.id)))resetPick();if(K.ph==='res'){K.C=K.L.filter(l=>l.r===1).reduce((a,b)=>Math.abs(b.x-CW/2)<Math.abs(a.x-CW/2)?b:a);K.Y=Math.max(150,(CH2-364)*.46);K.t0=performance.now()/1000-HOP-6;K.P=[]}pickUI();kick()}
+function openPick(){K.spr??=sprites();layout();if(K.ph==='run')K.ph='idle';if(K.ph==='res'&&(!K.t||!can(K.t)&&!K.b))resetPick();if(K.ph==='res'){K.C=K.L.filter(l=>l.r===1).reduce((a,b)=>Math.abs(b.x-CW/2)<Math.abs(a.x-CW/2)?b:a);K.Y=Math.max(150,(CH2-364)*.46);K.t0=performance.now()/1000-HOP-6;K.P=[]}pickUI();kick()}
 function stopPick(){cancelAnimationFrame(K.raf);K.raf=0;$('pick').classList.remove('run');$('tab').classList.remove('off');if(K.ph==='run')K.ph='idle'}
 $('cv').addEventListener('click',()=>{if(K.ph==='run'){const e=performance.now()/1000-K.t0;if(e<HOP){K.t0-=HOP-e;K.hi=N;K.C.g=1}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
@@ -1019,7 +1024,7 @@ const act={
   async ins(){const e=window.BIP;if(!e)return;window.BIP=null;e.prompt();const r=await e.userChoice;if(r.outcome==='accepted'){ls.set('hello','1');close();toast('설치하고 있어요. 이제 홈 화면의 등불 아이콘으로 열어 주세요')}else if($('ins'))$('ins').hidden=true},
   ...shareAct,
   lg(b){big=!big;ls.set('big',big?'1':null);document.documentElement.classList.toggle('lg',big);b.setAttribute('aria-checked',big)},
-  draw(){startPick()},again(){resetPick();startPick()},snd(){sound=!sound;ls.set('sound',sound?'1':'0');sndIcon()},scope(){resetPick()},
+  inc(){inc=!inc;ls.set('inc',inc?'1':null);pickUI()},draw(){startPick()},again(){resetPick();startPick()},snd(){sound=!sound;ls.set('sound',sound?'1':'0');sndIcon()},scope(){resetPick()},
 };
 
 /* ---------- 처음 열 때(따로 올린 주소에서만): 홈 화면에 추가 안내 ---------- */
