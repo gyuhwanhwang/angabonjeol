@@ -1,5 +1,5 @@
 /* 인터넷이 없어도 열리게: 처음 한 번 받아 두고, 연결되면 새 버전을 조용히 받는다 */
-const V='jeol-238e6326a9',F=["./", "temples.json", "map.json", "manifest.webmanifest", "icon.png", "icon-192.png", "qr-lib.js", "p2p.js", "fonts/Pretendard-Bold.woff2", "fonts/Pretendard-Regular.woff2", "fonts/Pretendard-SemiBold.woff2"];
+const V='jeol-88c3043cb8',F=["./", "temples.json", "map.json", "manifest.webmanifest", "icon.png", "icon-192.png", "qr-lib.js", "p2p.js", "fonts/Pretendard-Bold.woff2", "fonts/Pretendard-Regular.woff2", "fonts/Pretendard-SemiBold.woff2"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('jeol-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
