@@ -6,3 +6,4 @@
 - 방문 기록과 글은 쓰는 사람의 기기에만 저장됩니다.
 - 지도 데이터: © OpenStreetMap contributors (ODbL)
 - 글꼴: Pretendard (SIL OFL, `fonts/LICENSE.txt`)
+- QR: qrcode-generator (MIT), jsQR (Apache-2.0), 휴대폰끼리 연결: trystero (MIT)
