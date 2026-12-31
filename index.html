@@ -300,10 +300,11 @@ let tt;function toast(t,act){const e=$('toast');e.textContent='';const s=documen
    메시지에는 상대가 아직 못 받은 내 기록만 담고, 내가 받은 시각도 함께 알려 준다. */
 const PK='angabonjeol.people';
 let PP={me:null,p:{}};
-function cleanPeople(o){const r={me:null,p:{}};if(o?.me?.id)r.me={id:String(o.me.id).slice(0,20),name:String(o.me.name||'').slice(0,10)};
-  for(const [k,x] of Object.entries(o?.p||{}))if(x&&typeof x==='object'&&k!==r.me?.id){const recs={};for(const [id,q] of Object.entries(x.recs||{}))recs[id]=norm(q);r.p[k]={name:String(x.name||'상대').slice(0,10),recs,ack:+x.ack||0,at:String(x.at||'').slice(0,10)}}return r}
+const top1=o=>Object.values(o).reduce((a,r)=>Math.max(a,r.u||0),0);
+function cleanPeople(o){const r={me:null,p:{},sent:+o?.sent||0};if(o?.me?.id)r.me={id:String(o.me.id).slice(0,20),name:String(o.me.name||'').slice(0,10)};
+  for(const [k,x] of Object.entries(o?.p||{}))if(x&&typeof x==='object'&&k!==r.me?.id){const recs={};for(const [id,q] of Object.entries(x.recs||{}))recs[id]=norm(q);r.p[k]={name:String(x.name||'상대').slice(0,10),recs,got:+(x.got??top1(recs))||0,ack:+x.ack||0,at:String(x.at||'').slice(0,10)}}return r}
 try{PP=cleanPeople(JSON.parse(ls.get(PK)||'{}'))}catch{}
-const savePeople=()=>ls.set(PK,JSON.stringify(PP)),folks=()=>Object.values(PP.p),top1=o=>Math.max(0,...Object.values(o).map(r=>r.u||0));
+const savePeople=()=>ls.set(PK,JSON.stringify(PP)),folks=()=>Object.values(PP.p);
 const been=id=>mine(id)||folks().some(p=>p.recs[id]?.v);
 const myName=()=>PP.me?.name||'나';
 const pipe=async(b,S)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S)).arrayBuffer());
@@ -315,7 +316,9 @@ async function decodeOld(t){
   const L=raw[3]|raw[4]<<8|raw[5]<<16,b=new Uint8Array(raw.slice(6,6+L)),k=sum(b);if(!m[2]||b.length!==L||k[0]!==raw[1]||k[1]!==raw[2])throw new Error('cut');
   return JSON.parse(new TextDecoder().decode(raw[0]?await pipe(b,new DecompressionStream('deflate-raw')):b));
 }
-const pending=()=>{const f=folks(),a=f.length?Math.min(...f.map(p=>p.ack)):0;return Object.entries(S).filter(([id,r])=>ID[id]&&r.u>a&&(r.v||r.notes.length||a))};
+/* 보낼 때는 지난번에 보낸 뒤 새로 생긴 것만 담는다. 메시지에 '어디부터'를 적어 두어, 받는 쪽이 중간에 빠진 메시지를 알아챈다 */
+const base=()=>{const f=folks();return Math.max(PP.sent||0,f.length?Math.min(...f.map(p=>p.ack)):0)};
+const pending=(a=base())=>Object.entries(S).filter(([id,r])=>ID[id]&&r.u>a&&(r.v||r.notes.length||a||PP.sent));
 /* 메시지는 사람이 읽는 글 그대로가 곧 데이터다. 맨 아래 번호는 보낸 사람, 시각, 잘림 확인용 */
 let LBS;
 /* 이름이 하나뿐인 절은 이름만, 겹치면 지역, 그래도 겹치면 주소까지 적는다. 읽을 때는 셋 다 알아본다 */
@@ -337,7 +340,7 @@ function decodeNew(t){
   const e=A.findIndex((l,i)=>i>s&&/^\s*합치기 (번호|코드) \S+\s*$/.test(l));if(e<0)throw new Error('cut');
   const f=A[e].trim().split(' ').pop().split('-'),h=f.pop(),g=A.findLastIndex((l,i)=>i<e&&l.startsWith('전체 복사')),B=A.slice(s,g<0?e:g);if(hash([...B,f.join('-')])!==h)throw new Error('cut');
   label();const o={v:1,i:f[0],n:/^\s*\[안가본절\] (.*)의 기록/.exec(A[s])[1],a:{},r:[]},u=parseInt(f[1],36);for(const x of f.slice(2)){const [k,a]=x.split('.');o.a[k]=parseInt(a,36)}
-  let r=null,n=null;const add=(k,v,at)=>{const id=LBS.id[k.trim()];n=null;r=[id,v,undot(at),[],u];if(id)o.r.push(r)};
+  o.t=u;let r=null,n=null;const add=(k,v,at)=>{const id=LBS.id[k.trim()];n=null;r=[id,v,undot(at),[],u];if(id)o.r.push(r)};
   for(const l of B.slice(1)){let m;
     if(m=/^\s*(🏮|📖|➖) (.+?) (\d{4}\.\d\d\.\d\d)\s*$/u.exec(l))add(m[2],m[1]==='🏮'?1:0,m[3]);
     else if(m=/^\s*(🏮|📖|➖) (?:(\d\d\.\d\d\.\d\d) )?(.+)$/u.exec(l))for(const k of m[3].split(/,\s+(?![^()]*\))/))add(k,m[1]==='🏮'?1:0,m[2]);
@@ -347,12 +350,13 @@ function decodeNew(t){
 }
 const isMsg=t=>/\[안가본절\] .*의 기록|〔절기록/.test(t);
 const decode=async t=>t.includes('〔절기록')?decodeOld(t):decodeNew(t);
-async function message(){const L=pending();return{n:L.length,text:encode(PP.me.name,PP.me.id,L,top1(S),Object.fromEntries(Object.entries(PP.p).map(([k,p])=>[k,top1(p.recs)])))}}
+async function message(all){const a=all?0:base(),L=pending(a),t=top1(S);return{n:L.length,all,t,text:encode(PP.me.name,PP.me.id,L,t,{b:a,...Object.fromEntries(Object.entries(PP.p).map(([k,p])=>[k,p.got]))})}}
+const markSent=()=>{PP.sent=Math.max(PP.sent||0,out.t);savePeople();refresh()};
 function merge(o){
   if(o?.v!==1||typeof o.i!=='string'||!Array.isArray(o.r))throw 0;const k=o.i.slice(0,20);if(k===PP.me?.id)return{own:1};
-  const p=PP.p[k]??={name:'',recs:{},ack:0,at:''},hit=[];let fix=0;p.name=String(o.n||'상대').slice(0,10);p.at=today();if(PP.me&&o.a)p.ack=Math.max(p.ack,+o.a[PP.me.id]||0);
+  const p=PP.p[k]??={name:'',recs:{},got:0,ack:0,at:''},hit=[],T=Math.max(0,...o.r.map(x=>+x[4]||0),o.t||0),gap=(o.a?.b||0)>p.got;let fix=0;p.name=String(o.n||'상대').slice(0,10);p.at=today();if(PP.me&&o.a)p.ack=Math.max(p.ack,+o.a[PP.me.id]||0);
   for(const x of o.r){if(!Array.isArray(x)||!ID[x[0]])continue;const q=norm({v:!!x[1],at:x[2],notes:(Array.isArray(x[3])?x[3]:[]).map(n=>({id:n[0],date:n[1],text:n[2]})),u:x[4]});if(q.u>(p.recs[x[0]]?.u||0)){p.recs[x[0]]=q;if(q.v||q.notes.length)hit.push(x[0]);else fix++}}
-  savePeople();return{p,hit,fix};
+  if(!gap)p.got=Math.max(p.got,T);savePeople();return{p,hit,fix,gap};
 }
 async function receive(t,quietly){
   let o;try{o=await decode(t)}catch{toast('메시지가 중간에 잘렸어요. 메시지 전체를 다시 복사해 주세요');return false}
@@ -360,6 +364,7 @@ async function receive(t,quietly){
   let r;try{r=merge(o)}catch{toast('기록을 읽지 못했어요');return false}
   if(r.own){toast('내가 보낸 기록이에요');return false}
   close();refresh();
+  if(r.gap){const g=`<div class="card" style="margin-bottom:12px"><b style="font-weight:600">앞서 보낸 기록이 빠져 있어요</b><p style="color:var(--l2);margin-top:3px">${esc(r.p.name)}에게 '처음부터 모두 보내기'를 눌러 다시 보내 달라고 해 주세요. 이번에 받은 기록은 합쳤어요.</p></div>`;modal(`<div class="mh"><span></span><h2 id="mt">합쳤어요</h2><button data-act="mx">완료</button></div>${g}`,{});return true}
   if(!r.hit.length){toast(r.fix?`${r.p.name}의 기록에서 지운 곳을 반영했어요`:`${r.p.name}의 새 기록은 없어요`);return true}
   modal(`<div class="mh"><span></span><h2 id="mt">합쳤어요</h2><button data-act="mx">완료</button></div><p class="sec" style="margin-top:8px">${esc(r.p.name)}의 기록 ${r.hit.length}곳</p><div class="bs"><ul class="gr">${r.hit.map(id=>{const t=ID[id],q=r.p.recs[id];return `<li><a class="row" href="#${id}" data-go="${id}">${lamp(q.v)}<span class="in"><span class="tx"><b>${esc(t.n)}</b><small>${esc(gn(t))}${last(q)?', '+fd(last(q)):''}</small></span>${CH}</span></a></li>`}).join('')}</ul></div>`,{});return true;
 }
@@ -374,10 +379,10 @@ async function copy(t){try{await navigator.clipboard.writeText(t);return true}ca
 const slim=R=>Object.entries(R).map(([k,r])=>[k,r.v?1:0,r.at,r.notes.map(n=>n.date===r.at?[n.text]:[n.text,n.date]),r.u]);
 const fat=L=>Object.fromEntries(L.map(([k,v,at,N,u])=>[k,{v:!!v,at,notes:N.map((n,i)=>({id:'b'+i,date:n[1]??at,text:n[0]})),u}]));
 const raw=()=>JSON.stringify({app:'안가본절',recs:S,people:PP});
-async function backup(){try{const o={r:slim(S),m:PP.me,p:Object.entries(PP.p).map(([k,p])=>[k,p.name,p.ack,p.at,slim(p.recs)])},b=await pipe(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('deflate-raw'));let q='';for(const x of b)q+=String.fromCharCode(x);q=btoa(q).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');return `[안가본절 백업] ${today()}\n<${q}.${hash([q])}>`}catch{return raw()}}
+async function backup(){try{const o={r:slim(S),m:PP.me,s:PP.sent||0,p:Object.entries(PP.p).map(([k,p])=>[k,p.name,p.ack,p.at,slim(p.recs),p.got])},b=await pipe(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('deflate-raw'));let q='';for(const x of b)q+=String.fromCharCode(x);q=btoa(q).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');return `[안가본절 백업] ${today()}\n<${q}.${hash([q])}>`}catch{return raw()}}
 async function unback(t){const m=/\[안가본절 백업\][^<]*<([^>]*)>/.exec(t);if(!m)return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
   const [q,h]=m[1].replace(/\s+/g,'').split('.');if(hash([q])!==h)throw 0;const o=JSON.parse(new TextDecoder().decode(await pipe(Uint8Array.from(atob(q.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0)),new DecompressionStream('deflate-raw'))));
-  return{recs:fat(o.r),people:{me:o.m,p:Object.fromEntries(o.p.map(([k,name,ack,at,r])=>[k,{name,ack,at,recs:fat(r)}]))}}}
+  return{recs:fat(o.r),people:{me:o.m,sent:o.s,p:Object.fromEntries(o.p.map(([k,name,ack,at,r,got])=>[k,{name,ack,at,got,recs:fat(r)}]))}}}
 function takeSheet(title,hint){modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">${title}</h2><span></span></div><p style="color:var(--l2);font-size:15px;line-height:22px;margin:0 4px 16px">${hint}</p><div class="snd" style="margin-top:0"><button class="big tap" data-act="pst">복사한 내용 붙여넣기</button><label class="big g tap" style="cursor:pointer">파일에서 고르기<input type="file" id="bf" class="pic" accept=".txt,text/plain"></label></div><div id="pw" hidden><textarea id="bt" placeholder="여기를 길게 눌러 붙여 넣으세요" aria-label="붙여 넣을 내용"></textarea><button class="big tap" data-act="rgo" style="margin-top:12px">합치기</button></div>`,{});
   $('bt').addEventListener('paste',()=>setTimeout(()=>$('bt')&&take($('bt').value),30));$('bf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)take(await f.text())}}
 const showPaste=()=>{$('pw').hidden=false;$('pw').previousElementSibling.firstElementChild.hidden=true};
@@ -387,37 +392,41 @@ function undoTo(was){const o=JSON.parse(was);for(const id of Object.keys(S))if(!
 async function restore(t){
   let all;try{all=await unback(t);if(!all.recs||typeof all.recs!=='object')throw 0}catch{toast('안가본절 기록을 찾지 못했어요. 전체를 복사했는지 확인해 주세요');return false}
   const was=JSON.stringify({S,PP});let n=0;for(const [id,r] of Object.entries(all.recs))if(ID[id]&&r&&typeof r==='object'){const q=norm(r);q.u||=1;if(q.u>(S[id]?.u||0)){S[id]=q;dirty.add(id);n++}}
-  if(all.people){const q=cleanPeople(all.people);if(!PP.me)PP.me=q.me;for(const [k,p] of Object.entries(q.p))if(k!==PP.me?.id&&!PP.p[k])PP.p[k]=p;savePeople()}
+  if(all.people){const q=cleanPeople(all.people);if(!PP.me){PP.me=q.me;PP.sent=q.sent}for(const [k,p] of Object.entries(q.p))if(k!==PP.me?.id&&!PP.p[k])PP.p[k]=p;savePeople()}
   persist();push();close();refresh();toast(n?`${nf(n)}곳의 기록을 불러왔어요`:'이미 모두 들어 있는 기록이에요',n?['되돌리기',()=>undoTo(was)]:undefined);return true;
 }
 let out=null;
-async function sendSheet(){
-  if(!PP.me?.name)return nameSheet('send');out=await message();const long=out.text.length>3000,sh=!!navigator.share;
+async function sendSheet(all){
+  all=all===true;
+  if(!PP.me?.name)return nameSheet('send');out=await message(all);const long=out.text.length>3000,sh=!!navigator.share;
   const file=out.file=fileOf(`안가본절-${PP.me.name}.txt`,out.text),cf=!!file&&!!navigator.canShare?.({files:[file]});
-  modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">기록 보내기</h2><span></span></div><div class="card"><b style="font-weight:600">${esc(PP.me.name)}의 기록</b><p style="color:var(--l2);margin-top:3px">${out.n?`상대방이 아직 못 받은 ${out.n}곳을 보내요.`:folks().length?'새로 보낼 기록이 없어요. 상대방이 이미 다 받았어요.':'아직 켠 등이 없어요. 다녀온 절에 등을 켠 뒤 보내 주세요.'}</p></div>${out.n?`<p class="sec" style="margin:16px 4px 8px;font-size:15px;color:var(--l2)">보낼 메시지</p><div class="pv">${esc(out.text)}</div>`:''}
-  <div class="snd">${long&&cf?`<button class="big tap" data-act="sfile">카톡에 파일로 보내기</button><p class="foot">글이 많아 메시지보다 파일이 안전해요. 받은 분은 파일을 저장한 뒤 '받은 기록 합치기'에서 골라 주세요.</p>`:''}${sh?`<button class="big tap ${long&&cf?'g':''}" data-act="stext">카톡으로 보내기</button>`:''}<button class="big tap ${sh?'g':''}" data-act="scopy">복사하기</button></div>`,{});
+  modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">기록 보내기</h2><span></span></div><div class="card"><b style="font-weight:600">${esc(PP.me.name)}의 기록</b><p style="color:var(--l2);margin-top:3px">${out.n?(all?`처음부터 지금까지 ${out.n}곳을 모두 보내요.`:base()?`지난번에 보낸 뒤 달라진 ${out.n}곳만 보내요.`:`${out.n}곳을 보내요.`):folks().length||PP.sent?'새로 보낼 기록이 없어요.':'아직 켠 등이 없어요. 다녀온 절에 등을 켠 뒤 보내 주세요.'}</p></div>${out.n?`<p class="sec" style="margin:16px 4px 8px;font-size:15px;color:var(--l2)">보낼 메시지</p><div class="pv">${esc(out.text)}</div>`:''}
+  <div class="snd">${out.n?`${long&&cf?`<button class="big tap" data-act="sfile">카톡에 파일로 보내기</button><p class="foot">글이 많아 메시지보다 파일이 안전해요. 받은 분은 파일을 저장한 뒤 '받은 기록 합치기'에서 골라 주세요. 갤럭시에서는 파일을 '안가본절'로 공유해도 돼요.</p>`:''}${sh?`<button class="big tap ${long&&cf?'g':''}" data-act="stext">카톡으로 보내기</button>`:''}<button class="big tap ${sh?'g':''}" data-act="scopy">복사하기</button>`:''}${!all&&base()?`<button class="${out.n?'more':'big g tap'}" data-act="sall" ${out.n?'style="font-size:15px"':''}>처음부터 모두 보내기</button>`:''}</div>`,{});
 }
 const inSheet=()=>takeSheet('받은 기록 합치기','카톡에서 받은 메시지를 길게 눌러 전체 복사한 뒤 아래 버튼을 눌러 주세요. 파일로 받았다면 파일을 골라 주세요.');
 function together(){
   const f=Object.entries(PP.p),n=pending().length;
-  return `<h2 class="sec">함께 보기</h2><div class="gr"><button class="row" data-act="snds"><span class="in"><span class="tx"><b>기록 보내기</b><small>${f.length&&!n?'상대방이 다 받았어요':n?`보낼 기록 ${nf(n)}곳`:'내 등과 글을 카톡으로 보내요'}</small></span>${CH}</span></button><button class="row" data-act="rcv"><span class="in"><span class="tx"><b>받은 기록 합치기</b><small>카톡 메시지를 복사하고 누르세요</small></span>${CH}</span></button><button class="row" data-act="rename"><span class="in"><span class="tx"><b>구분 이름</b><small>합쳤을 때 내 글에 붙는 이름</small></span><span style="color:var(--l2)">${esc(PP.me?.name||'정하기')}</span>${CH}</span></button></div>${f.length?`<h3 class="gh">함께 보는 기록</h3><div class="gr">`:''}${f.map(([k,p])=>`<button class="row" data-act="who" data-k="${esc(k)}"><span class="in"><span class="tx"><b>${esc(p.name)}</b><small>등 ${nf(Object.values(p.recs).filter(r=>r.v).length)}곳, ${fd(p.at)}에 받음</small></span>${CH}</span></button>`).join('')}${f.length?'</div>':''}`;
+  return `<h2 class="sec">함께 보기</h2><div class="gr"><button class="row" data-act="snds"><span class="in"><span class="tx"><b>기록 보내기</b><small>${!n&&base()?'새로 보낼 기록이 없어요':n?`${base()?'새로 ':''}보낼 기록 ${nf(n)}곳`:'내 등과 글을 카톡으로 보내요'}</small></span>${CH}</span></button><button class="row" data-act="rcv"><span class="in"><span class="tx"><b>받은 기록 합치기</b><small>카톡 메시지를 복사하고 누르세요</small></span>${CH}</span></button><button class="row" data-act="rename"><span class="in"><span class="tx"><b>구분 이름</b><small>합쳤을 때 내 글에 붙는 이름</small></span><span style="color:var(--l2)">${esc(PP.me?.name||'정하기')}</span>${CH}</span></button></div>${f.length?`<h3 class="gh">함께 보는 기록</h3><div class="gr">`:''}${f.map(([k,p])=>`<button class="row" data-act="who" data-k="${esc(k)}"><span class="in"><span class="tx"><b>${esc(p.name)}</b><small>등 ${nf(Object.values(p.recs).filter(r=>r.v).length)}곳, ${fd(p.at)}에 받음</small></span>${CH}</span></button>`).join('')}${f.length?'</div>':''}`;
 }
 const shareAct={
-  snds:sendSheet,rename(){nameSheet('')},
+  snds:()=>sendSheet(),sall:()=>sendSheet(true),rename(){nameSheet('')},
   nmok(){const v=$('nm').value.trim();if(!v){toast('구분 이름을 적어 주세요');return}if(folks().some(p=>p.name===v)){toast('상대방과 같은 이름이에요. 다르게 적어 주세요');return}const nx=mo.next;PP.me={id:PP.me?.id||Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(36).padStart(2,'0')).join(''),name:v.slice(0,10)};savePeople();if(nx)sendSheet();else{close();refresh()}},
-  async stext(){try{await navigator.share({text:out.text});close()}catch(e){if(e.name!=='AbortError')shareAct.scopy()}},
-  async sfile(){try{await navigator.share({files:[out.file]});close()}catch(e){if(e.name!=='AbortError')toast('파일로 보내지 못했어요. 복사하기를 눌러 주세요')}},
-  async scopy(){if(await copy(out.text))close(),toast('복사했어요. 카톡에 붙여 넣어 보내 주세요')},
+  async stext(){try{await navigator.share({text:out.text});markSent();close()}catch(e){if(e.name!=='AbortError')shareAct.scopy()}},
+  async sfile(){try{await navigator.share({files:[out.file]});markSent();close()}catch(e){if(e.name!=='AbortError')toast('파일로 보내지 못했어요. 복사하기를 눌러 주세요')}},
+  async scopy(){if(await copy(out.text))markSent(),close(),toast('복사했어요. 카톡에 붙여 넣어 보내 주세요')},
   async pst(){let t='';try{t=await navigator.clipboard.readText()}catch{showPaste();return}take(t)},
   rcv:()=>inSheet(),
   rgo(){take($('bt').value)},
   who(b){const p=PP.p[b.dataset.k];modal(`<div class="mh"><span></span><h2 id="mt">${esc(p.name)}</h2><button data-act="mx">완료</button></div><div class="card">${esc(p.name)}의 등 ${nf(Object.values(p.recs).filter(r=>r.v).length)}곳과 글 ${nf(Object.values(p.recs).reduce((a,r)=>a+r.notes.length,0))}개를 함께 보고 있어요.</div><button class="big g tap" style="margin-top:12px;flex:none" data-act="mineit" data-k="${esc(b.dataset.k)}">내 기록으로 바꾸기</button><p class="foot">휴대폰을 바꾸거나 앱을 새로 추가해서, 이 기록이 원래 내 것일 때 누르세요.</p><button class="red tap" data-act="drop" data-k="${esc(b.dataset.k)}">이 기록 빼기</button><p class="foot">내 화면에서만 빠지고, 상대방의 일기장은 그대로예요.</p>`,{})},
   mineit(b){const k=b.dataset.k,p=PP.p[k],was=JSON.stringify({S,PP});for(const [id,r] of Object.entries(p.recs))if(r.u>(S[id]?.u||0)){S[id]=norm(r);dirty.add(id)}
-    PP.me={id:k,name:p.name};delete PP.p[k];logWho='';savePeople();persist();push();close();refresh();toast(`${p.name}의 기록을 내 기록으로 바꿨어요`,['되돌리기',()=>undoTo(was)])},
+    PP.me={id:k,name:p.name};PP.sent=0;delete PP.p[k];logWho='';savePeople();persist();push();close();refresh();toast(`${p.name}의 기록을 내 기록으로 바꿨어요`,['되돌리기',()=>undoTo(was)])},
   drop(b){const k=b.dataset.k,o=PP.p[k];delete PP.p[k];savePeople();close();refresh();toast(`${o.name}의 기록을 뺐어요`,['되돌리기',()=>{PP.p[k]=o;savePeople();refresh()}])},
   lw(b){logWho=b.dataset.w;drawLog()},
 };
 let logWho='';
+
+/* 갤럭시에서 카톡 메시지나 파일을 '안가본절'로 공유하면 서비스 워커가 넣어 둔 것을 꺼내 합친다 */
+async function inbox(){try{const c=await caches.open('in-box'),r=await c.match('in');if(!r)return;const t=await r.text();await c.delete('in');take(t)}catch{}}
 
 /* ---------- 데이터 ---------- */
 let T=[],ID={},PR=[],MU=[],RD=[],cur={view:'',id:'',h:''};
@@ -838,7 +847,7 @@ big=ls.get('big')==='1';document.documentElement.classList.toggle('lg',big);
 const get=async f=>{const r=await fetch(f);if(!r.ok)throw 0;return r.json()};
 Promise.all([get('temples.json'),get('map.json')]).then(([t,m])=>{
   T=t;for(const x of T)ID[x.id]=x;PR=m.filter(x=>x.k==='p');RD=m.filter(x=>x.k==='r');MU=m.filter(x=>x.k==='m');
-  $('load').hidden=true;drawLog();route();connect();welcome();
+  const got=location.hash==='#in';if(got)history.replaceState(null,'','#log');$('load').hidden=true;drawLog();route();connect();if(got)inbox();else welcome();
 }).catch(e=>{console.error(e);$('load').hidden=false;$('loadt').textContent='지도 자료를 불러오지 못했어요. 새로고침해 주세요.'});
 }
 </script>
