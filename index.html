@@ -17,7 +17,7 @@
 @font-face{font-family:Pretendard;font-weight:400 500;font-display:swap;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}
 @font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}
 @font-face{font-family:Pretendard;font-weight:700;font-display:swap;src:url(fonts/Pretendard-Bold.woff2) format('woff2')}
-:root{color-scheme:dark;--bg:#000;--sh:#1c1c1e;--cd:#2c2c2e;--cd3:#3a3a3c;--l1:#fff;--l2:#aeaeb2;--l3:#8e8e93;--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.24);--tint:#ffb340;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sp:cubic-bezier(.32,.72,0,1);--tab:calc(82px + var(--sb))}
+:root{color-scheme:dark;--bg:#000;--sh:#1c1c1e;--cd:#2c2c2e;--cd3:#3a3a3c;--l1:#fff;--l2:#aeaeb2;--l3:#8e8e93;--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.24);--tint:#ffb340;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sp:cubic-bezier(.32,.72,0,1);--tb:max(10px,calc(var(--sb) - 12px));--tab:calc(58px + var(--tb))}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:#000;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -146,15 +146,15 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
 .sf label{flex:1;display:flex;align-items:center;gap:8px;height:44px;border-radius:22px;background:var(--sh);padding:0 14px;color:var(--l3)}.sf input{flex:1;border:0;background:none;outline:0;color:#fff;height:44px;font-size:17px;appearance:none;-webkit-appearance:none}.sf label:focus-within{box-shadow:0 0 0 2px rgba(255,179,64,.55)}
 .sf>button{color:var(--tint);min-height:44px}
 /* 탭 */
-#tab{position:fixed;z-index:20;left:16px;right:16px;bottom:calc(14px + var(--sb));max-width:480px;margin:auto;display:flex;gap:10px;transition:transform .5s var(--sp),opacity .3s}
+#tab{position:fixed;z-index:20;left:16px;right:16px;bottom:var(--tb);max-width:460px;margin:auto;display:flex;gap:10px;transition:transform .5s var(--sp),opacity .3s}
 #tab::before{content:"";position:fixed;z-index:-1;inset:auto 0 0;height:calc(var(--tab) + 34px);background:linear-gradient(transparent,#000 46%);pointer-events:none}
 [data-v=pick] #tab::before,[data-v=home] #tab::before{display:none}
 #tab.off{transform:translateY(120px);opacity:0;pointer-events:none}
-.ts{flex:1;display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:31px;position:relative}
-.ts::before{content:"";position:absolute;inset-block:4px;left:4px;width:calc((100% - 8px)/4);border-radius:27px;background:rgba(255,255,255,.14);transform:translateX(calc(100%*var(--i,0)));transition:transform .42s var(--sp),opacity .3s;opacity:var(--o,1)}
-.ts a{position:relative;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:#e5e5ea;transition:color .3s}
+.ts{flex:1;display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border-radius:25px;position:relative}
+.ts::before{content:"";position:absolute;inset-block:3px;left:3px;width:calc((100% - 6px)/4);border-radius:22px;background:rgba(255,255,255,.14);transform:translateX(calc(100%*var(--i,0)));transition:transform .42s var(--sp),opacity .3s;opacity:var(--o,1)}
+.ts a{position:relative;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;line-height:13px;font-weight:600;color:#e5e5ea;transition:color .3s}
 .ts [aria-current]{color:var(--tint)}
-.ts .ic{width:25px;height:25px}
+.ts .ic{width:21px;height:21px}
 .so{width:62px;height:62px;border-radius:31px;display:grid;place-items:center;flex:none}.so .ic{width:26px;height:26px}
 /* 모달 시트: 내용만큼만 올라오고, 키보드가 뜨면 그 위에 맞춘다 */
 #mo{position:fixed;inset:0;z-index:40;touch-action:none}
@@ -202,7 +202,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
 .how b{color:var(--l1);font-weight:600}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;color:var(--l2);font-size:15px;margin:0}#load .lamp{width:64px;height:64px;animation:pl 1.6s ease-in-out infinite alternate}@keyframes pl{from{opacity:.35}}
 /* 확대를 막은 대신: 글자 크게 */
-.lg .tb,.lg #log>*,.lg #qr,.lg .scr>*,.lg #mo .bd,.lg #prog{zoom:1.15}
+.lg .tb,.lg #log>*,.lg #more>*,.lg #qr,.lg .scr>*,.lg #mo .bd,.lg #prog{zoom:1.15}
 /* 아이폰 홈 화면 앱: 시계 뒤를 흐림 대신 화면색으로 칠하게 하는 띠 (보이지도 눌리지도 않는다) */
 #edge{position:fixed;top:0;left:0;right:0;height:12px;z-index:99;pointer-events:none;background-color:#000;background-clip:text;-webkit-background-clip:text}
 [data-v=home] #edge,[data-v=region] #edge,[data-v=temple] #edge{background-color:#0b0b0c}[data-v=pick] #edge{background-color:#050505}
@@ -224,6 +224,15 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
 .qbar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:14px 8px 4px;flex:none}.card .qbar{margin:12px 0 2px}.qbar i{display:block;height:100%;border-radius:3px;background:var(--tint);transition:width .3s}.qbar.run i{transition:none;animation:qr 1.3s ease-in-out infinite alternate}@keyframes qr{from{transform:translateX(-20%)}to{transform:translateX(255%)}}
 #home .so{position:absolute;z-index:2;right:16px;bottom:calc(var(--tab) + 86px);width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:#fff}#home .so .ic{width:20px;height:20px}
 @media (min-width:592px){#home .so{right:calc(50% - 280px)}}
+/* 내 글은 종이쪽지처럼, 소개는 바탕 글처럼 */
+.nh{display:flex;align-items:center;justify-content:space-between}.nh .more{margin:22px 4px 0}
+.note{display:block;width:100%;text-align:start;background:#2b2419;border-radius:6px 20px 20px 6px;border-inline-start:4px solid var(--tint);padding:12px 16px 15px 14px}.note+.note{margin-top:10px}
+.note.ot{background:#212226;border-color:#8e8e93}.note.no{color:#c9b48a;border-style:dashed;padding-block:16px}
+.nt{display:flex;justify-content:space-between;font-size:15px;color:#c9b48a}.ot .nt{color:var(--l2)}.nt b{color:#fff;font-weight:600;margin-inline-end:4px}.ne{color:var(--tint)}
+.note .wr{display:block;margin-top:5px;white-space:pre-wrap;line-height:27px;font-size:17px;color:#fff}
+.intro{padding:0 4px}.intro .dsc{color:#d1d1d6}.intro .src{margin-top:4px}
+/* 내려가면 절 이름이 위에 남고, 뒤로 가기가 제목을 가리지 않는다 */
+#temple .top{top:0;left:0;right:0;padding:calc(var(--st) + 12px) 16px 10px}#temple .top::before{content:"";position:absolute;inset:0 0 -14px;z-index:-1;background:linear-gradient(#000 74%,transparent);opacity:0;transition:opacity .2s}.tn{justify-self:center;font-size:17px;font-weight:600;opacity:0;transition:opacity .2s}.dn .tn,#temple.dn .top::before{opacity:1!important}
 </style>
 </head>
 <body>
@@ -439,8 +448,11 @@ const shareAct={
   rcv:()=>inSheet(),
   rgo(){take($('bt').value)},
   who(b){const p=PP.p[b.dataset.k];modal(`<div class="mh"><span></span><h2 id="mt">${esc(p.name)}</h2><button data-act="mx">완료</button></div><div class="card">${esc(p.name)}의 등 ${nf(Object.values(p.recs).filter(r=>r.v).length)}곳과 글 ${nf(Object.values(p.recs).reduce((a,r)=>a+r.notes.length,0))}개를 함께 보고 있어요.</div><button class="big g tap" style="margin-top:12px;flex:none" data-act="mineit" data-k="${esc(b.dataset.k)}">내 기록으로 바꾸기</button><p class="foot">휴대폰을 바꾸거나 앱을 새로 추가해서, 이 기록이 원래 내 것일 때 누르세요.</p><button class="red tap" data-act="drop" data-k="${esc(b.dataset.k)}">이 기록 빼기</button><p class="foot">내 화면에서만 빠지고, 상대방의 일기장은 그대로예요.</p>`,{})},
-  mineit(b){const k=b.dataset.k,p=PP.p[k],was=JSON.stringify({S,PP});for(const [id,r] of Object.entries(p.recs))if(r.u>(S[id]?.u||0)){S[id]=norm(r);dirty.add(id)}
-    PP.me={id:k,name:p.name};PP.sent=0;delete PP.p[k];logWho='';savePeople();persist();push();close();refresh();toast(`${p.name}의 기록을 내 기록으로 바꿨어요`,['되돌리기',()=>undoTo(was)])},
+  mineit(b){const k=b.dataset.k,p=PP.p[k],n=Object.values(p.recs).filter(r=>r.v).length,m=Object.values(S).filter(r=>r.v).length;modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">내 기록으로 바꾸기</h2><span></span></div><div class="card"><b style="font-weight:600">${esc(p.name)}의 ${nf(n)}곳이 내 기록이 돼요</b><p style="color:var(--l2);margin-top:3px">${m?`지금 내 기록 ${nf(m)}곳에 더해지고, 같은 절은 더 최근 기록이 남아요. `:''}${PP.me?.name?`구분 이름은 '${esc(PP.me.name)}' 그대로예요.`:`구분 이름은 '${esc(p.name)}'이 돼요. 설정에서 바꿀 수 있어요.`}</p></div><div class="snd"><button class="big tap" data-act="mineok" data-k="${esc(k)}">바꾸기</button></div>`,{})},
+  mineok(b){const k=b.dataset.k,p=PP.p[k],was=JSON.stringify({S,PP}),keep=!!PP.me?.name;let n=0,u=Date.now();for(const [id,r] of Object.entries(p.recs))if(r.u>(S[id]?.u||0)){S[id]={...norm(r),u:keep?u:r.u};dirty.add(id);n++}
+    if(!keep){PP.me={id:k,name:p.name};PP.sent=0}delete PP.p[k];logWho='';savePeople();persist();push();close();refresh();toast(`${nf(n)}곳을 내 기록으로 바꿨어요`,['되돌리기',()=>undoTo(was)])},
+  /* 시험용 기록이 실제 기록에 섞였을 때: 시험 파일과 글까지 똑같은 것만 골라 지운다 */
+  async tclean(){const L=await testIn();if(!L.length)return toast('시험용 기록이 없어요');const was=JSON.stringify({S,PP});for(const id of L)delete S[id];persist();refresh();toast(`시험용 기록 ${nf(L.length)}곳을 지웠어요`,['되돌리기',()=>{const o=JSON.parse(was);S=o.S;PP=o.PP;savePeople();persist();refresh()}])},
   drop(b){const k=b.dataset.k,o=PP.p[k];delete PP.p[k];savePeople();close();refresh();toast(`${o.name}의 기록을 뺐어요`,['되돌리기',()=>{PP.p[k]=o;savePeople();refresh()}])},
   lw(b){logWho=b.dataset.w;fold={date:null,area:null};sub={};drawLog()},
   lb(b){if(logBy===b.dataset.b)return;logBy=b.dataset.b;ls.set('logBy',logBy);drawLog()},
@@ -451,6 +463,8 @@ let logWho='';
 
 /* 갤럭시에서 카톡 메시지나 파일을 '안가본절'로 공유하면 서비스 워커가 넣어 둔 것을 꺼내 합친다 */
 async function inbox(){try{const c=await caches.open('in-box'),r=await c.match('in');if(!r)return;const t=await r.text();await c.delete('in');take(t)}catch{}}
+
+async function testIn(){try{const o=await unback(await(await fetch('test500.txt')).text()),key=r=>r.at+r.notes.map(n=>n.date+n.text).join('|');return Object.keys(S).filter(id=>o.recs[id]&&S[id].v&&S[id].notes.length&&key(norm(S[id]))===key(norm(o.recs[id])))}catch{return[]}}
 /* ---------- QR로 주고받기 ----------
    QR에는 '번호'와, 적을 때는 새 기록 자체가 들어 있다. 찍은 쪽은 QR 속 기록을 바로 합치고(인터넷 없이도),
    인터넷이 되면 번호로 두 휴대폰을 직접 이어 양쪽 기록을 모두 주고받는다. */
@@ -735,14 +749,14 @@ function drawTemple(id,intro){
   const d=t.d||'공개된 소개글을 찾지 못한 절이에요.',long=d.length>150;
   const pals=folks().filter(p=>p.recs[id]?.v||p.recs[id]?.notes.length),notes=[...r.notes.map(n=>({...n,w:folks().length?myName():''})),...pals.flatMap(p=>p.recs[id].notes.map(n=>({...n,w:p.name,o:1})))].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
   const F=[['주소',t.a],['종단',JONG(t.j)],['구분',t.t?'지정 전통사찰':'일반 사찰'],['옛 이름',t.old],['전화',t.tel],...(t.i||[])].filter(f=>f[1]);
-  $('temple').innerHTML=`<div class="hero ${been(id)?'on':''}" id="hr">${geo(t,Math.min(innerWidth,1100),350,64)}<button class="hv" data-act="onmap" aria-label="${esc(t.g)} 지도에서 보기"></button></div><div class="top" style="position:fixed"><button class="cir glass tap" data-act="back" aria-label="뒤로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.3"><path d="m14.500 5-7 7 7 7"/></svg></button></div>
+  $('temple').innerHTML=`<div class="hero ${been(id)?'on':''}" id="hr">${geo(t,Math.min(innerWidth,1100),350,64)}<button class="hv" data-act="onmap" aria-label="${esc(t.g)} 지도에서 보기"></button></div><div class="top" style="position:fixed"><button class="cir glass tap" data-act="back" aria-label="뒤로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.3"><path d="m14.500 5-7 7 7 7"/></svg></button><b class="tn" id="tn">${esc(t.n)}</b></div>
   <div class="tb"><h1 class="lt">${esc(t.n)}</h1><p class="sub">${esc(gn(t))}${t.j?', '+esc(JONG(t.j)):''}</p>
-  <div class="gr"><button class="row" role="switch" aria-checked="${v}" data-act="flip" id="fl">${lamp(v)}<span class="in" style="min-height:64px;${v?'':'border:0'}"><span class="tx"><b>등 켜기</b><small id="fs">${v?'다녀온 절이에요':'다녀왔다면 등을 켜 주세요'}</small></span><span class="sw"></span></span></button><div class="kv" id="dv" style="align-items:center;padding-block:7px" ${v?'':'hidden'}><label for="vat">다녀온 날</label><input type="date" id="vat" max="${today()}" value="${esc(r.at)}"></div>${pals.filter(p=>p.recs[id].v).map(p=>`<div class="kv pal"><span>${esc(p.name)}</span><span style="color:var(--tint)">${p.recs[id].at?fd(p.recs[id].at,1)+'에 다녀옴':'다녀옴'}</span></div>`).join('')}</div>
+  <div class="gr"><button class="row" role="switch" aria-checked="${v}" data-act="flip" id="fl">${lamp(v)}<span class="in" style="min-height:64px;${v?'':'border:0'}"><span class="tx"><b id="ft">${v?'등을 켰어요':'등 켜기'}</b><small id="fs">${v?'다녀온 절이에요':'다녀왔다면 등을 켜 주세요'}</small></span><span class="sw"></span></span></button><div class="kv" id="dv" style="align-items:center;padding-block:7px" ${v?'':'hidden'}><label for="vat">다녀온 날</label><input type="date" id="vat" max="${today()}" value="${esc(r.at)}"></div>${pals.filter(p=>p.recs[id].v).map(p=>`<div class="kv pal"><span>${esc(p.name)}</span><span style="color:var(--tint)">${p.recs[id].at?fd(p.recs[id].at,1)+'에 다녀옴':'다녀옴'}</span></div>`).join('')}</div>
   <div class="acts"><a class="tap" href="${kk}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>카카오맵</a><a class="tap" href="https://map.naver.com/p/search/${q(t.s+' '+t.g+' '+t.n)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 4 10.8l7 2.2 2.2 7L20 4Z"/></svg>네이버 지도</a><button class="tap" data-act="write"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5H7a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-5"/><path d="m10 14 .7-3L18 3.7a1.600 1.6 0 0 1 2.3 2.3L13 13.3l-3 .7Z"/></svg>글쓰기</button></div>
-  <div class="card"><p class="dsc ${long?'cl':''}" id="ds">${esc(d)}</p>${long?'<button class="more" data-act="more">더 보기</button>':''}${t.d?`<p class="src">${t.m?'Claude가 쓴 소개글':'한국관광공사'}</p>`:''}</div>
-  ${notes.length?`<h2 class="sec">${folks().length?'우리 글':'내 글'}</h2>${notes.map(n=>`<${n.o?'div':'button data-act="edit"'} class="card" data-n="${esc(n.id)}"><time>${n.w?`<b class="by">${esc(n.w)}</b> `:''}${fd(n.date,1)}</time><span class="wr" style="display:block">${esc(n.text)}</span></${n.o?'div':'button'}>`).join('')}`:''}
+  ${notes.length||v?`<div class="nh"><h2 class="sec">${folks().length?'우리 글':'내 글'}</h2>${notes.length?'<button class="more" data-act="write">글쓰기</button>':''}</div>${notes.map(n=>`<${n.o?'div':'button data-act="edit"'} class="note ${n.o?'ot':'tap'}" data-n="${esc(n.id)}"><span class="nt"><time>${n.w?`<b>${esc(n.w)}</b> `:''}${fd(n.date,1)}</time>${n.o?'':'<span class="ne">고치기</span>'}</span><span class="wr">${esc(n.text)}</span></${n.o?'div':'button'}>`).join('')||'<button class="note no tap" data-act="write">이날 어땠는지 한 줄 남겨 보세요</button>'}`:''}
+  <h2 class="sec">절 소개</h2><div class="intro"><p class="dsc ${long?'cl':''}" id="ds">${esc(d)}</p>${long?'<button class="more" data-act="more">더 보기</button>':''}${t.d?`<p class="src">${t.m?'Claude가 쓴 소개글':'한국관광공사 소개글'}</p>`:''}</div>
   <h2 class="sec">정보</h2><dl class="gr">${F.map(f=>`<div class="kv"><dt>${esc(f[0])}</dt><dd>${esc(f[1]).replace(/\s*\(/g,' (\u2060')}</dd></div>`).join('')}</dl>${t.x?'<p class="foot">정확한 좌표를 찾지 못해 지도에는 읍·면·동 근처의 대략적인 자리에 표시했어요. 길찾기는 주소로 확인해 주세요.</p>':''}</div>`;
-  $('vat').onchange=e=>{const q=rec(id);q.at=e.target.value;save(id,q)};if(intro)zoomIn($('hr'),t,650);
+  $('temple').onscroll=()=>$('temple').classList.toggle('dn',$('temple').scrollTop>245);$('temple').classList.remove('dn');$('vat').onchange=e=>{const q=rec(id);q.at=e.target.value;save(id,q)};if(intro)zoomIn($('hr'),t,650);
 }
 
 /* ---------- 글쓰기 시트 ---------- */
@@ -809,15 +823,16 @@ function drawMore(){
   $('more').innerHTML=`<div class="hdr"><h1 class="lt">설정</h1></div>
   ${together()}
   ${TEST!=null?`<h2 class="sec">시험용 화면</h2><div class="gr"><button class="row" data-act="tend"><span class="in"><span class="tx"><b>시험 끝내기</b><small>시험 기록만 지우고 내 화면으로 돌아가요</small></span>${CH}</span></button></div>`:''}<h2 class="sec">화면</h2><div class="gr"><button class="row" role="switch" aria-checked="${big}" data-act="lg"><span class="in"><span class="tx"><b>글자 크게</b></span><span class="sw"></span></span></button>${window.HOSTED&&!alone()?`<button class="row" data-act="guide"><span class="in"><span class="tx"><b>홈 화면에 추가하는 방법</b></span>${CH}</span></button>`:''}</div>
-  <h2 class="sec">백업</h2><div class="gr"><button class="row" data-act="bout"><span class="in"><span class="tx"><b>기록 내보내기</b></span>${CH}</span></button><button class="row" data-act="bin"><span class="in"><span class="tx"><b>기록 불러오기</b></span>${CH}</span></button></div><p class="foot" id="saved">${esc(SAVED)}</p>
+  <h2 class="sec">백업</h2><div class="gr"><button class="row" data-act="bout"><span class="in"><span class="tx"><b>기록 내보내기</b></span>${CH}</span></button><button class="row" data-act="bin"><span class="in"><span class="tx"><b>기록 불러오기</b></span>${CH}</span></button><button class="row" data-act="tclean" id="tc" hidden><span class="in"><span class="tx"><b>시험용 기록 지우기</b><small id="tcn"></small></span>${CH}</span></button></div><p class="foot" id="saved">${esc(SAVED)}</p>
   <p class="foot" style="margin-top:14px">절 목록은 문화체육관광부 전통사찰 현황(2026년 6월)의 지정 사찰과 한국관광공사 관광정보의 일반 사찰을 합친 것으로, 전국의 모든 절이 들어 있지는 않아요. 경계는 통계청 2018년 자료, 고속도로는 © OpenStreetMap 기여자 자료입니다.</p>`;
+  if(window.HOSTED&&TEST==null&&cnt(T)>=100)testIn().then(L=>{if(L.length>20&&$('tc')){$('tc').hidden=false;$('tcn').textContent=`내 기록에 섞인 시험용 ${nf(L.length)}곳`}});
 }
 
 /* ---------- 검색 ---------- */
 function find(){
   const w=$('q').value.trim().split(/\s+/).filter(Boolean);
   if(!w.length){$('qr').innerHTML=`<h2 class="gh" style="margin-top:6px">지역</h2><ul class="gr">${Object.keys(SL).map(s=>{const a=of(s);return `<li><a class="row" href="#${SL[s]}" data-go="${SL[s]}"><span class="in" style="min-height:48px"><span class="tx"><b>${s}</b></span><span class="num" style="color:var(--l2)">${cnt(a)}/${a.length}</span>${CH}</span></a></li>`}).join('')}</ul>`;return}
-  const m=T.filter(t=>w.every(x=>(t.n+' '+(t.old||'')+' '+t.a+' '+t.s+' '+t.g).includes(x))).sort((a,b)=>b.n.startsWith(w[0])-a.n.startsWith(w[0]));
+  const m=T.filter(t=>w.every(x=>(t.n+' '+(t.old||'')+' '+t.a+' '+t.s+' '+t.g).includes(x))).sort((a,b)=>(b.n===w[0])-(a.n===w[0])||b.n.startsWith(w[0])-a.n.startsWith(w[0])||((b.i||[]).length*200+(b.d||'').length)-((a.i||[]).length*200+(a.d||'').length));
   $('qr').innerHTML=m.length?`<h2 class="gh" style="margin-top:6px">${nf(m.length)}곳${m.length>80?' 가운데 80곳':''}</h2><ul class="gr">${m.slice(0,80).map(t=>item(t,gn(t))).join('')}</ul>`:'<p style="padding:60px 20px;text-align:center;color:var(--l2)">찾는 절이 없어요.<br>이름을 짧게 넣어 보세요.</p>';
 }
 $('q').addEventListener('input',find);
@@ -945,7 +960,7 @@ const act={
   onmap(){const t=ID[cur.id];R.want=t.g;go(SL[t.s]);if(cur.view==='temple'&&location.hash.slice(1)!==SL[t.s])return},
   det(b,e){if(e.detail===0)setDet(R.det===2?1:2)},
   flip(){const id=cur.id,r=rec(id),on=!r.v;r.v=on;if(on)r.at||=today();save(id,r);
-    $('fl').setAttribute('aria-checked',on);$('fl').querySelector('.lamp').classList.toggle('on',on);$('fl').querySelector('.in').style.border=on?'':'0';$('fs').textContent=on?'다녀온 절이에요':'다녀왔다면 등을 켜 주세요';$('dv').hidden=!on;$('vat').value=r.at;
+    $('fl').setAttribute('aria-checked',on);$('fl').querySelector('.lamp').classList.toggle('on',on);$('fl').querySelector('.in').style.border=on?'':'0';$('ft').textContent=on?'등을 켰어요':'등 켜기';$('fs').textContent=on?'다녀온 절이에요':'다녀왔다면 등을 켜 주세요';$('dv').hidden=!on;$('vat').value=r.at;clearTimeout(act.ft);act.ft=setTimeout(()=>{if(cur.id===id&&!mo){const p=view().scrollTop;drawTemple(id);view().scrollTop=p}},1700);
     const h=$('hr');h.classList.toggle('on',been(id));h.classList.remove('now');if(on){void h.offsetWidth;h.classList.add('now');if(view().scrollTop>120)view().scrollTo({top:0,behavior:quiet.matches?'auto':'smooth'})}},
   more(b){$('ds').classList.remove('cl');b.remove()},
   write(){noteSheet()},edit(b){noteSheet(b.dataset.n)},mx:()=>cancel(),
