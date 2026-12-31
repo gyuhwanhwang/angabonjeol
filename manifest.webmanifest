@@ -1,0 +1,1 @@
+{"name": "안가본절", "short_name": "안가본절", "start_url": "./", "display": "standalone", "orientation": "portrait", "scope": "./", "background_color": "#0c0c0d", "theme_color": "#0c0c0d", "lang": "ko", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
