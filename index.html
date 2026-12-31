@@ -438,7 +438,7 @@ function together(){
   return `<h2 class="sec">함께 보기</h2><div class="gr">${window.HOSTED?`<button class="row" data-act="qr"><span class="in"><span class="tx"><b>QR로 주고받기</b><small>같이 있을 때 한 번만 찍으면 돼요</small></span>${CH}</span></button>`:''}<button class="row" data-act="snds"><span class="in"><span class="tx"><b>기록 보내기</b><small>${!n&&base()?'새로 보낼 기록이 없어요':n?`${base()?'새로 ':''}보낼 기록 ${nf(n)}곳`:'내 등과 글을 카톡으로 보내요'}</small></span>${CH}</span></button><button class="row" data-act="rcv"><span class="in"><span class="tx"><b>받은 기록 합치기</b><small>카톡 메시지를 복사하고 누르세요</small></span>${CH}</span></button><button class="row" data-act="rename"><span class="in"><span class="tx"><b>구분 이름</b><small>합쳤을 때 내 글에 붙는 이름</small></span><span style="color:var(--l2)">${esc(PP.me?.name||'정하기')}</span>${CH}</span></button></div>${f.length?`<h3 class="gh">함께 보는 기록</h3><div class="gr">`:''}${f.map(([k,p])=>`<button class="row" data-act="who" data-k="${esc(k)}"><span class="in"><span class="tx"><b>${esc(p.name)}</b><small>등 ${nf(Object.values(p.recs).filter(r=>r.v).length)}곳, ${fd(p.at)}에 받음</small></span>${CH}</span></button>`).join('')}${f.length?'</div>':''}`;
 }
 const shareAct={
-  qr:()=>qrSheet(),qcam:()=>camSheet(),qnum:()=>numSheet(),qgo(){const c=$('qn').value.toUpperCase().replace(/[^0-9A-Z]/g,'');if(!/^[2-9A-Z]{8}$/.test(c)){toast('번호 여덟 자리를 확인해 주세요');return}qrWait(c)},
+  other:()=>qrFix.other(),same:()=>qrFix.same(),qr:()=>qrSheet(),qcam:()=>camSheet(),qnum:()=>numSheet(),qgo(){const c=$('qn').value.toUpperCase().replace(/[^0-9A-Z]/g,'');if(!/^[2-9A-Z]{8}$/.test(c)){toast('번호 여덟 자리를 확인해 주세요');return}qrWait(c)},
   snds:()=>sendSheet(),sall:()=>sendSheet(true),rename(){nameSheet('')},
   nmok(){const v=$('nm').value.trim();if(!v){toast('구분 이름을 적어 주세요');return}if(folks().some(p=>p.name===v)){toast('상대방과 같은 이름이에요. 다르게 적어 주세요');return}const nx=mo.next;PP.me={id:PP.me?.id||Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(36).padStart(2,'0')).join(''),name:v.slice(0,10)};savePeople();if(nx==='qr')qrSheet();else if(nx==='qcam')camSheet();else if(nx)sendSheet();else{close();refresh()}},
   async stext(){try{await navigator.share({text:out.text});markSent();close()}catch(e){if(e.name!=='AbortError')shareAct.scopy()}},
@@ -472,8 +472,8 @@ const QA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',B45='0123456789ABCDEFGHIJKLMNOPQRSTU
 const b45=b=>{let s='';for(let i=0;i<b.length;i+=2){let n=i+1<b.length?b[i]*256+b[i+1]:b[i],k=i+1<b.length?3:2;while(k--){s+=B45[n%45];n=Math.floor(n/45)}}return s};
 const un45=s=>{const o=[];for(let i=0;i<s.length;i+=3){const c=[...s.slice(i,i+3)].map(x=>B45.indexOf(x));if(c.includes(-1)||c.length<2)throw 0;const n=c.reduce((a,x,j)=>a+x*45**j,0);if(c.length===3){if(n>65535)throw 0;o.push(n>>8,n&255)}else o.push(n)}return Uint8Array.from(o)};
 /* 주고받는 꾸러미: 메시지와 같은 내용을 짧은 배열로 */
-const parcel=a=>[PP.me.id,PP.me.name,top1(S),a,Object.fromEntries(Object.entries(PP.p).map(([k,p])=>[k,p.got])),slim(Object.fromEntries(pending(a))).map(x=>x.slice(0,4))];
-const unparcel=x=>({v:1,i:x[0],n:x[1],t:x[2],a:{...x[4],b:x[3]},r:x[5].map(([k,v,at,N])=>[k,v,at,N.map((n,i)=>['n'+i,n[1]??at,n[0]]),x[2]])});
+const parcel=(a,full)=>[PP.me.id,PP.me.name,top1(S),a,Object.fromEntries(Object.entries(PP.p).map(([k,p])=>[k,p.got])),slim(Object.fromEntries(full?Object.entries(S).filter(([id])=>ID[id]):pending(a))).map(x=>x.slice(0,full?5:4))];
+const unparcel=x=>({v:1,i:x[0],n:x[1],t:x[2],a:{...x[4],b:x[3]},r:x[5].map(([k,v,at,N,u])=>[k,v,at,N.map((n,i)=>['n'+i,n[1]??at,n[0]]),x[2],u])});
 const zip=async o=>pipe(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('deflate-raw')),unzip=async b=>JSON.parse(new TextDecoder().decode(await pipe(b,new DecompressionStream('deflate-raw'))));
 const qlib=()=>import('./qr-lib.js'),show8=c=>c.slice(0,4)+' '+c.slice(4);
 let Q=null,cam=null,lock=null;
@@ -485,17 +485,17 @@ function qst(t,bad){const e=$('qst');if(e&&e.textContent!==t)e.textContent=t;e?.
 const PART=40;
 async function link(code,draw){
   await endQ();const q=Q={code,rooms:[],t0:Date.now(),live:()=>0,met:0,blocked:0,rx:0,rn:null,tx:0,tn:null,res:null,ok:0,off:0};awake();
-  const up=()=>{if(Q===q)draw(q)};q.tick=setInterval(up,500);up();
+  const up=()=>{if(Q===q)try{draw(q)}catch(e){console.error(e)}};q.tick=setInterval(up,500);up();
   let L;try{if(!navigator.onLine)throw 0;L=await import('./p2p.js')}catch{q.off=1;up();return}
   if(Q!==q)return;q.live=()=>[...Object.values(L.ns()),...Object.values(L.ts())].filter(w=>w?.readyState===1).length;
-  const P=parcel(0),R=P[5],T=P[2],N=Math.max(1,Math.ceil(R.length/PART)),sid=Math.random().toString(36).slice(2),inn={};q.tn=R.length;
+  const P=parcel(0,1),R=P[5],T=P[2],N=Math.max(1,Math.ceil(R.length/PART)),sid=Math.random().toString(36).slice(2),inn={};q.tn=R.length;
   for(const join of [L.nostr,L.torrent])try{
     const room=join({appId:'angabonjeol-gift-map',password:code,...(window.P2P_URLS?{relayConfig:{urls:join===L.nostr?window.P2P_URLS:['ws://localhost:1']}}:{})},'v2'+code),part=room.makeAction('part'),ok=room.makeAction('ok');q.rooms.push(room);
     part.onMessage((d,{peerId})=>{
       if(Q!==q)return;let m;try{m=JSON.parse(d)}catch{return}const b=inn[m.s]??={};b[m.k]=m.r;q.met=1;
       const got=Object.values(b).reduce((a,x)=>a+x.length,0);if(got>=q.rx||!q.rn){q.rx=got;q.rn=m.c}
       if(Object.keys(b).length<m.n){up();return}
-      try{const o=unparcel([...m.h,Object.values(b).flat()]),r=merge(o);if(!q.res){q.res=r;refresh()}else if(r.hit?.length){q.res=r;refresh()}ok.send({s:m.s,t:m.h[2]},{target:peerId}).catch(()=>{})}catch{q.broken=1}
+      try{const o=unparcel([...m.h,Object.values(b).flat()]),r=merge(o);if(r.own){if(!q.res){q.res=r;r.o=o}up();return}if(!q.res||q.res.own){q.res=r;refresh()}else if(r.hit?.length){q.res=r;refresh()}ok.send({s:m.s,t:m.h[2]},{target:peerId}).catch(()=>{})}catch{q.broken=1}
       up()});
     ok.onMessage(m=>{if(Q!==q||m?.s!==sid||q.ok)return;q.ok=1;q.tx=R.length;PP.sent=Math.max(PP.sent||0,T);savePeople();refresh();up()});
     room.onError(e=>{if(Q===q&&/peer-connect|handshake/.test(e.code)&&!q.met){q.blocked=1;up()}});
@@ -532,16 +532,16 @@ async function qrSheet(){
   modal(`<div class="mh"><button data-act="mx">닫기</button><h2 id="mt">QR로 주고받기</h2><span></span></div><div class="qrb" id="qrb" role="img" aria-label="상대방이 찍을 QR"></div><p class="qrc">카메라가 안 되면 번호 <b>${show8(code)}</b></p><p class="qst" id="qst" role="status">상대방 앱에서 '상대방 QR 찍기'로 이 화면을 비춰 주세요.</p><div class="qbar" id="qbar" hidden><i></i></div><div class="snd"><button class="big tap" data-act="qcam">상대방 QR 찍기</button></div>`,{end:endQ});const me=mo;
   try{const {qr}=await qlib();if(mo!==me)return;$('qrb').innerHTML=qr(`J1:${code}:${data}`)}catch{if(mo===me)qst('QR을 만들지 못했어요. 앱을 껐다 켜 주세요.',1);return}
   if(big&&!navigator.onLine)return qst('기록이 많아 QR 한 장에 담지 못했어요. 인터넷에 연결하고 다시 열어 주세요.',1);
-  me.again=()=>link(code,q=>{if(mo!==me&&mo?.done!==q.res)return;if(q.res)return qrDone(q);
+  me.flow={};me.again=()=>link(code,q=>{if(mo?.flow!==me.flow)return;if(q.res)return qrDone(q);
     if(q.met||q.blocked){const [t,b]=stage(q);qst(t,b);$('qbar').hidden=!q.met;qbar(q)}else if(!q.off&&!q.live()&&Date.now()-q.t0>12000)qst('중계망에 접속이 안 돼요. 다른 와이파이나 데이터로 바꿔 보세요.',1);else if(q.live())qst("준비됐어요. 상대방 앱에서 '상대방 QR 찍기'로 이 화면을 비춰 주세요.")});
   me.again();
 }
 const recList=r=>`<ul class="gr">${r.hit.slice(0,30).map(id=>{const t=ID[id],q=r.p.recs[id];return `<li><a class="row" href="#${id}" data-go="${id}">${lamp(q.v)}<span class="in"><span class="tx"><b>${esc(t.n)}</b><small>${esc(gn(t))}${last(q)?', '+fd(last(q)):''}</small></span>${CH}</span></a></li>`}).join('')}</ul>${r.hit.length>30?`<p class="foot">외 ${nf(r.hit.length-30)}곳은 기록 화면에서 볼 수 있어요.</p>`:''}`;
 /* 결과: 실제로 저장된 뒤에만 연다 */
 function qrDone(q,again){
-  const r=q.res;if(mo?.done===r){paintDone(q);return}
-  refresh();if(r.own){modal(`<div class="mh"><span></span><h2 id="mt">내 기록이에요</h2><button data-act="mx">완료</button></div><p class="qst" id="qst">두 휴대폰이 같은 사람의 기록을 쓰고 있어요. 상대방 휴대폰에서 다시 해 주세요.</p>`,{end:endQ,done:r});return}
-  const me={end:endQ,done:r,again:again||mo?.again};
+  const r=q.res;if(mo?.done===r){if(!r.own)paintDone(q);return}
+  refresh();if(r.own){modal(`<div class="mh"><button data-act="mx">닫기</button><h2 id="mt">누구의 휴대폰인가요?</h2><span></span></div><p class="qst" id="qst">두 휴대폰이 같은 사람으로 등록되어 있어요. 서로 다른 사람이면 한쪽에서만 누르면 되고, 둘 다 내 휴대폰이면 양쪽에서 눌러 주세요.</p><div class="snd"><button class="big tap" data-act="other">서로 다른 사람이에요</button><button class="big g tap" data-act="same">둘 다 내 휴대폰이에요</button></div>`,{end:endQ,done:r,flow:mo?.flow,again:again||mo?.again});return}
+  const me={end:endQ,done:r,flow:mo?.flow,again:again||mo?.again};
   modal(`<div class="mh"><span></span><h2 id="mt">${r.hit.length?'합쳤어요':'연결됐어요'}</h2><button data-act="mx">완료</button></div><div class="card" style="flex:none"><b style="font-weight:600">${qrow(r)}</b><p style="color:var(--l2);margin-top:3px" id="qst" role="status"></p><div class="qbar" id="qbar"><i></i></div></div><div id="qmore"></div>${r.hit.length?`<div style="margin-top:12px">${recList(r)}</div>`:''}`,me);
   paintDone(q);
 }
@@ -554,7 +554,7 @@ function paintDone(q){
 /* 찍은 쪽이 기다리는 화면 */
 function qrWait(code,note){
   modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">기록 받기</h2><span></span></div><div class="qrw">${lamp(true)}</div>${note?`<p class="qst">${note}</p>`:''}<p class="qst" id="qst" role="status" style="font-size:17px;color:#fff;min-height:44px"></p><div class="qbar" id="qbar"><i></i></div><div class="snd" id="qmore" hidden><button class="big tap" data-act="qcam">다시 찍기</button><button class="big g tap" data-act="snds">카톡으로 보내기</button></div>`,{end:endQ});const me=mo;
-  me.again=()=>link(code,q=>{if(mo!==me&&mo?.done!==q.res)return;if(q.res)return qrDone(q);const [t,b]=stage(q);qst(t,b);qbar(q);$('qmore').hidden=!b});me.again();
+  me.flow={};me.again=()=>link(code,q=>{if(mo?.flow!==me.flow)return;if(q.res)return qrDone(q);const [t,b]=stage(q);qst(t,b);qbar(q);if($('qmore'))$('qmore').hidden=!b});me.again();
 }
 async function qrRead(t){
   const m=/^J1:([2-9A-Z]{8}):([\s\S]*)$/.exec(t);if(!m)return false;
@@ -562,10 +562,11 @@ async function qrRead(t){
   let r;try{r=merge(unparcel(await unzip(un45(m[2]))))}catch{return false}
   navigator.vibrate?.(60);
   /* QR에는 새 기록만 들어 있는데 앞의 기록이 내게 없으면, 다 받을 때까지 끝났다고 하지 않는다 */
+  if(r.own){qrWait(m[1]);return true}
   if(r.gap){refresh();qrWait(m[1],navigator.onLine?`${esc(r.p.name)}의 앞선 기록까지 모두 받을게요.`:`${esc(r.p.name)}의 앞선 기록이 더 있어요. 인터넷에 연결하면 모두 받을 수 있어요.`);return true}
   const first={res:r,inline:1,t0:Date.now(),live:()=>0,off:!navigator.onLine};
   const go=()=>link(m[1],q=>{q.inline=1;if(mo?.end!==endQ||!mo.done)return;const x=q.res;if(x&&x!==r&&!x.own&&x.hit.length){x.hit=[...new Set([...r.hit,...x.hit])];r=x;qrDone(q,go);return}paintDone({...q,res:r,live:q.live})});
-  qrDone(first,go);if(!r.own&&navigator.onLine)go();return true;
+  qrDone(first,go);mo.flow={};if(navigator.onLine)go();return true;
 }
 /* 사진이나 캡처 속 QR 읽기: 크기를 바꿔 가며 찾는다 */
 async function qrPhoto(f){
@@ -591,6 +592,15 @@ async function camSheet(){
     await new Promise(r=>setTimeout(r,90))}
 }
 function numSheet(){modal(`${mh('번호로 연결하기','연결','qgo')}<input id="qn" class="tin" maxlength="11" placeholder="예: AB2C D3E4" aria-label="연결 번호" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><p class="foot">상대방의 'QR로 주고받기' 화면에 나온 번호 여덟 자리예요. 떨어져 있어도 인터넷만 되면 연결할 수 있어요.</p>`,{});$('qn').onkeydown=e=>{if(e.key==='Enter')shareAct.qgo()}}
+
+/* 두 휴대폰의 고유 번호가 같을 때 */
+const qrFix={
+  /* 다른 사람: 이 휴대폰에 새 번호를 주고, 같은 자리에서 다시 주고받는다. 내 기록과 이름은 그대로 */
+  other(){const again=mo.again;PP.me={id:Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(36).padStart(2,'0')).join(''),name:PP.me.name};PP.sent=0;savePeople();refresh();
+    const f=mo.flow,o={end:endQ,flow:f,again};modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">기록 받기</h2><span></span></div><div class="qrw">${lamp(true)}</div><p class="qst" id="qst" role="status" style="font-size:17px;color:#fff;min-height:44px">다시 연결하는 중이에요…</p><div class="qbar run" id="qbar"><i></i></div><div class="snd" id="qmore" hidden></div>`,o);again?.()},
+  /* 같은 사람: 절마다 더 최근 것을 남겨 내 기록으로 합친다 */
+  same(){const o=mo.done.o;let n=0;for(const x of o?.r||[]){if(!ID[x[0]])continue;const u=+x[5]||0;if(u>(S[x[0]]?.u||0)){S[x[0]]=norm({v:!!x[1],at:x[2],notes:x[3].map(a=>({id:a[0],date:a[1],text:a[2]})),u});dirty.add(x[0]);n++}}persist();push();close();refresh();toast(n?`내 다른 휴대폰의 ${nf(n)}곳을 합쳤어요. 다른 휴대폰에서도 같은 버튼을 눌러 주세요`:'두 휴대폰의 기록이 이미 같아요')},
+};
 
 /* ---------- 데이터 ---------- */
 let T=[],ID={},PR=[],MU=[],RD=[],cur={view:'',id:'',h:''};
