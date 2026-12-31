@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="안가본절">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>window.HOSTED=1;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js")</script>
+<script>window.HOSTED="2026.12.31 22:48";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
 <style>
 @font-face{font-family:Pretendard;font-weight:400 500;font-display:swap;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}
 @font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}
@@ -240,6 +240,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
 /* 안내 글: 낱말 가운데에서 끊지 않고, 줄 길이를 고르게, 문장마다 줄을 나눈다 */
 .qst,.foot,#mo p,#toast,.dsc,.wr,.fr small{word-break:keep-all;overflow-wrap:anywhere}.qst{white-space:pre-line}.qst,#mo p,#toast span{text-wrap:balance}#mo .card p{text-wrap:pretty}
 #log p,#qr p{text-wrap:balance;word-break:keep-all}#log .log p{text-wrap:wrap}
+#toast.glass{background:rgba(48,48,51,.97)}
 </style>
 </head>
 <body>
@@ -297,12 +298,16 @@ let S={},dirty=new Set(),col=null,pushing=false,okd=false,denied=false;
 /* 주소 끝에 ?test=500 이 붙으면 시험용: 실제 기록과 다른 칸에 저장한다 */
 const TEST=window.HOSTED?new URLSearchParams(location.search).get('test'):null;
 const ls={get(k){if(TEST!=null)k='test'+TEST+':'+k;try{return localStorage.getItem(k)}catch{return null}},set(k,v){if(TEST!=null)k='test'+TEST+':'+k;try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}}};
-try{const o=JSON.parse(ls.get(KEY)||'{}');S=o.recs||{};dirty=new Set(o.dirty||[])}catch{}
+try{const o=JSON.parse(ls.get(KEY)||'{}');S=o.recs||{};dirty=new Set(o.dirty||[])}catch{ls.set(KEY+'.bad',ls.get(KEY))}
 const norm=r=>({v:!!r?.v,at:String(r?.at||''),notes:(Array.isArray(r?.notes)?r.notes:[]).map(n=>({id:String(n.id),date:String(n.date||''),text:String(n.text||'')})),u:+r?.u||0});
 const rec=id=>S[id]?norm(S[id]):norm();
 const mine=id=>!!S[id]?.v;
 const persist=()=>ls.set(KEY,JSON.stringify({recs:S,dirty:[...dirty]}));
-function save(id,r){r.u=Date.now();S[id]=norm(r);dirty.add(id);const ok=persist();if(!ok&&!col)toast('저장 공간을 쓸 수 없어 창을 닫으면 기록이 사라져요');push()}
+/* 시계가 뒤로 가도 새 기록이 더 새것이 되게 */
+const stamp=()=>Math.max(Date.now(),top1(S)+1);
+/* 브라우저와 앱을 함께 열어 두면 저장 칸을 같이 쓴다: 저쪽에서 새로 적은 것을 먼저 가져와 덮어쓰지 않는다 */
+function pull(){let ch=false;try{const o=JSON.parse(ls.get(KEY)||'{}').recs||{};for(const [id,r] of Object.entries(o))if((+r.u||0)>(S[id]?.u||0)){S[id]=r;ch=true;if(cur.id===id)cur.stale=true}}catch{}return ch}
+function save(id,r){pull();r.u=stamp();S[id]=norm(r);dirty.add(id);const ok=persist();if(!ok&&!col)toast('저장 공간을 쓸 수 없어 창을 닫으면 기록이 사라져요');push()}
 const LOCAL='기록은 지금 쓰는 이 브라우저에만 저장됩니다. 방문 기록을 지우면 함께 사라지니 가끔 백업해 주세요.';
 async function push(){
   if(!col||pushing)return;pushing=true;
@@ -340,6 +345,11 @@ const top1=o=>Object.values(o).reduce((a,r)=>Math.max(a,r.u||0),0);
 function cleanPeople(o){const r={me:null,p:{},sent:+o?.sent||0};if(o?.me?.id)r.me={id:String(o.me.id).slice(0,20),name:String(o.me.name||'').slice(0,10)};
   for(const [k,x] of Object.entries(o?.p||{}))if(x&&typeof x==='object'&&k!==r.me?.id){const recs={};for(const [id,q] of Object.entries(x.recs||{}))recs[id]=norm(q);r.p[k]={name:String(x.name||'상대').slice(0,10),recs,got:+(x.got??top1(recs))||0,ack:+x.ack||0,at:String(x.at||'').slice(0,10)}}return r}
 try{PP=cleanPeople(JSON.parse(ls.get(PK)||'{}'))}catch{}
+/* 자료를 정리하며 하나로 합친 절: 예전 번호로 남긴 기록을 새 번호로 옮긴다 */
+const MOVED={k127440:'t106',i2716221:'k2398800',hd95dcaf:'t748'},MNAME={'비슬산 유가사':'t106','수리사 (경기 김포시)':'t184','원적사 (경북 상주시)':'t748','천룡사 (경북 경주시, 서면 백운대길 101-388)':'t719','등광사 (i2716221)':'k2398800'};
+const mvd=id=>MOVED[id]||id;
+function move(R){let ch=false;for(const [a,z] of Object.entries(MOVED)){const o=R[a];if(!o)continue;const p=norm(o),q=norm(R[z]);R[z]=R[z]?{v:p.v||q.v,at:q.at||p.at,notes:[...q.notes,...p.notes.filter(n=>!q.notes.some(m=>m.text===n.text))],u:Math.max(p.u,q.u)+1}:p;delete R[a];ch=true}return ch}
+const lit=R=>Object.entries(R).filter(([id,r])=>ID[id]&&r.v).length;
 const savePeople=()=>ls.set(PK,JSON.stringify(PP)),folks=()=>Object.values(PP.p);
 const been=id=>mine(id)||folks().some(p=>p.recs[id]?.v);
 const myName=()=>PP.me?.name||'나';
@@ -361,7 +371,7 @@ let LBS;
 function label(t){if(!LBS){LBS={id:{},of:{}};const F=[x=>x.n,x=>`${x.n} (${gn(x)})`,x=>`${x.n} (${gn(x)}, ${x.a.replace(/[(,].*$/,'').trim().split(/\s+/).slice(2).join(' ')||x.id})`,x=>`${x.n} (${x.id})`];
     for(const f of F){const c={};for(const x of T)(c[f(x)]??=[]).push(x.id);for(const [k,a] of Object.entries(c))if(a.length===1){LBS.id[k]??=a[0];LBS.of[a[0]]??=k}}
     /* 절을 더하기 전에 보낸 글은 그때 목록의 이름으로 읽는다. 나중에 더한 절은 번호가 w, h, i로 시작한다(더한 차례) */
-    for(const old of [/^i/,/^[ih]/,/^[ihw]/])for(const f of F){const c={};for(const x of T)if(!old.test(x.id))(c[f(x)]??=[]).push(x.id);for(const [k,a] of Object.entries(c))if(a.length===1)LBS.id[k]??=a[0]}}return t&&LBS.of[t.id]}
+    for(const old of [/^i/,/^[ih]/,/^[ihw]/])for(const f of F){const c={};for(const x of T)if(!old.test(x.id))(c[f(x)]??=[]).push(x.id);for(const [k,a] of Object.entries(c))if(a.length===1)LBS.id[k]??=a[0]}for(const [k,id] of Object.entries(MNAME))LBS.id[k]??=id}return t&&LBS.of[t.id]}
 const hash=L=>{let h=5381;for(const c of L.map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n').normalize('NFC'))h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
 const dot=s=>s.slice(2,10).replaceAll('-','.'),undot=s=>{s=(s||'').replaceAll('.','-');return s.length===8?'20'+s:s};
 function encode(name,id,recs,t,acks){
@@ -378,7 +388,7 @@ function decodeNew(t){
   const e=A.findIndex((l,i)=>i>s&&/^\s*합치기 (번호|코드) \S+\s*$/.test(l));if(e<0)throw new Error('cut');
   const f=A[e].trim().split(' ').pop().split('-'),h=f.pop(),g=A.findLastIndex((l,i)=>i<e&&l.startsWith('전체 복사')),B=A.slice(s,g<0?e:g);if(hash([...B,f.join('-')])!==h)throw new Error('cut');
   label();const o={v:1,i:f[0],n:/^\s*\[안가본절\] (.*)의 기록/.exec(A[s])[1],a:{},r:[]},u=parseInt(f[1],36);for(const x of f.slice(2)){const [k,a]=x.split('.');o.a[k]=parseInt(a,36)}
-  o.t=u;let r=null,n=null;const add=(k,v,at)=>{const id=LBS.id[k.trim()];n=null;r=[id,v,undot(at),[],u];if(id)o.r.push(r)};
+  o.t=u;let r=null,n=null;const add=(k,v,at)=>{const id=LBS.id[k.trim()];n=null;r=[id,v,undot(at),[],u];if(id)o.r.push(r);else o.miss=(o.miss||0)+1};
   for(const l of B.slice(1)){let m;
     if(m=/^\s*(🏮|📖|➖) (.+?) (\d{4}\.\d\d\.\d\d)\s*$/u.exec(l))add(m[2],m[1]==='🏮'?1:0,m[3]);
     else if(m=/^\s*(🏮|📖|➖) (?:(\d\d\.\d\d\.\d\d) )?(.+)$/u.exec(l))for(const k of m[3].split(/,\s+(?![^()]*\))/))add(k,m[1]==='🏮'?1:0,m[2]);
@@ -392,9 +402,10 @@ async function message(all){const a=all?0:base(),L=pending(a),t=top1(S);return{n
 const markSent=()=>{PP.sent=Math.max(PP.sent||0,out.t);savePeople();refresh()};
 function merge(o){
   if(o?.v!==1||typeof o.i!=='string'||!Array.isArray(o.r))throw 0;const k=o.i.slice(0,20);if(k===PP.me?.id)return{own:1};
-  const p=PP.p[k]??={name:'',recs:{},got:0,ack:0,at:''},hit=[],T=Math.max(0,...o.r.map(x=>+x[4]||0),o.t||0),gap=(o.a?.b||0)>p.got;let fix=0;p.name=String(o.n||'상대').slice(0,10);p.at=today();if(PP.me&&o.a)p.ack=Math.max(p.ack,+o.a[PP.me.id]||0);
-  for(const x of o.r){if(!Array.isArray(x)||!ID[x[0]])continue;const q=norm({v:!!x[1],at:x[2],notes:(Array.isArray(x[3])?x[3]:[]).map(n=>({id:n[0],date:n[1],text:n[2]})),u:x[4]});if(q.u>(p.recs[x[0]]?.u||0)){p.recs[x[0]]=q;if(q.v||q.notes.length)hit.push(x[0]);else fix++}}
-  if(!gap)p.got=Math.max(p.got,T);savePeople();return{p,hit,fix,gap};
+  const p=PP.p[k]??={name:'',recs:{},got:0,ack:0,at:''},hit=[],T=Math.max(0,...o.r.map(x=>+x[4]||0),o.t||0),gap=(o.a?.b||0)>p.got;let fix=0,miss=o.miss||0;p.name=String(o.n||'상대').slice(0,10);p.at=today();if(PP.me&&o.a)p.ack=Math.max(p.ack,+o.a[PP.me.id]||0);
+  for(const x of o.r){if(!Array.isArray(x))continue;x[0]=mvd(String(x[0]));const known=!!ID[x[0]];if(!known)miss++;const q=norm({v:!!x[1],at:x[2],notes:(Array.isArray(x[3])?x[3]:[]).map(n=>({id:n[0],date:n[1],text:n[2]})),u:x[4]});if(q.u>(p.recs[x[0]]?.u||0)){p.recs[x[0]]=q;if(!known)continue;if(q.v||q.notes.length)hit.push(x[0]);else fix++}}
+  /* 내 앱이 옛 버전이라 모르는 절이 있으면 다 받았다고 하지 않는다. 앱이 바뀐 뒤 다시 받을 수 있게 */
+  if(!gap&&!o.miss)p.got=Math.max(p.got,T);savePeople();return{p,hit,fix,gap,miss};
 }
 async function receive(t,quietly){
   let o;try{o=await decode(t)}catch{toast('메시지가 중간에 잘렸어요. 메시지 전체를 다시 복사해 주세요');return false}
@@ -403,6 +414,7 @@ async function receive(t,quietly){
   if(r.own){toast('내가 보낸 기록이에요');return false}
   close();refresh();
   if(r.gap){const g=`<div class="card" style="margin-bottom:12px"><b style="font-weight:600">앞서 보낸 기록이 빠져 있어요</b><p style="color:var(--l2);margin-top:3px">${esc(r.p.name)}에게 '처음부터 모두 보내기'를 눌러 다시 보내 달라고 해 주세요. 이번에 받은 기록은 합쳤어요.</p></div>`;modal(`<div class="mh"><span></span><h2 id="mt">합쳤어요</h2><button data-act="mx">완료</button></div>${g}`,{});return true}
+  if(r.miss){modal(`<div class="mh"><span></span><h2 id="mt">${r.hit.length?'합쳤어요':'앱을 새로 열어 주세요'}</h2><button data-act="mx">완료</button></div><div class="card"><b style="font-weight:600">이 앱에 아직 없는 절이 ${nf(r.miss)}곳 있어요</b><p style="color:var(--l2);margin-top:3px">상대방 앱이 더 새 버전이에요. 앱을 껐다 켠 뒤 같은 메시지를 한 번 더 합쳐 주세요.${r.hit.length?` 나머지 ${nf(r.hit.length)}곳은 합쳤어요.`:''}</p></div>`,{});return true}
   if(!r.hit.length){toast(r.fix?`${r.p.name}의 기록에서 지운 곳을 반영했어요`:`${r.p.name}의 새 기록은 없어요`);return true}
   modal(`<div class="mh"><span></span><h2 id="mt">합쳤어요</h2><button data-act="mx">완료</button></div><p class="sec" style="margin-top:8px">${esc(r.p.name)}의 기록 ${r.hit.length}곳</p><div class="bs"><ul class="gr">${r.hit.map(id=>{const t=ID[id],q=r.p.recs[id];return `<li><a class="row" href="#${id}" data-go="${id}">${lamp(q.v)}<span class="in"><span class="tx"><b>${esc(t.n)}</b><small>${esc(gn(t))}${last(q)?', '+fd(last(q)):''}</small></span>${CH}</span></a></li>`}).join('')}</ul></div>`,{});return true;
 }
@@ -429,7 +441,7 @@ async function take(t){if(!t.trim()){toast('복사한 내용이 없어요');retu
 function undoTo(was){const o=JSON.parse(was);for(const id of Object.keys(S))if(!o.S[id]){S[id]={v:false,at:'',notes:[],u:Date.now()};dirty.add(id)}for(const [id,r] of Object.entries(o.S)){S[id]=r;dirty.add(id)}PP=o.PP;savePeople();persist();push();refresh()}
 async function restore(t){
   let all;try{all=await unback(t);if(!all.recs||typeof all.recs!=='object')throw 0}catch{toast('안가본절 기록을 찾지 못했어요. 전체를 복사했는지 확인해 주세요');return false}
-  const was=JSON.stringify({S,PP});let n=0;for(const [id,r] of Object.entries(all.recs))if(ID[id]&&r&&typeof r==='object'){const q=norm(r);q.u||=1;if(q.u>(S[id]?.u||0)){S[id]=q;dirty.add(id);n++}}
+  const was=JSON.stringify({S,PP});let n=0;move(all.recs);for(const p of Object.values(all.people?.p||{}))if(p?.recs)move(p.recs);for(const [id,r] of Object.entries(all.recs))if(ID[id]&&r&&typeof r==='object'){const q=norm(r);q.u||=1;if(q.u>(S[id]?.u||0)){S[id]=q;dirty.add(id);n++}}
   if(all.people){const q=cleanPeople(all.people);if(!PP.me){PP.me=q.me;PP.sent=q.sent}for(const [k,p] of Object.entries(q.p))if(k!==PP.me?.id&&!PP.p[k])PP.p[k]=p;savePeople()}
   persist();push();close();refresh();toast(n?`${nf(n)}곳의 기록을 불러왔어요`:'이미 모두 들어 있는 기록이에요',n?['되돌리기',()=>undoTo(was)]:undefined);return true;
 }
@@ -444,7 +456,7 @@ async function sendSheet(all){
 const inSheet=()=>takeSheet('받은 기록 합치기','카톡에서 받은 메시지를 길게 눌러 전체 복사한 뒤 아래 버튼을 눌러 주세요. 파일로 받았다면 파일을 골라 주세요.');
 function together(){
   const f=Object.entries(PP.p),n=pending().length;
-  return `<h2 class="sec">함께 보기</h2><div class="gr">${window.HOSTED?`<button class="row" data-act="qr"><span class="in"><span class="tx"><b>QR로 주고받기</b><small>같이 있을 때 한 번만 찍으면 돼요</small></span>${CH}</span></button>`:''}<button class="row" data-act="snds"><span class="in"><span class="tx"><b>기록 보내기</b><small>${!n&&base()?'새로 보낼 기록이 없어요':n?`${base()?'새로 ':''}보낼 기록 ${nf(n)}곳`:'내 등과 글을 카톡으로 보내요'}</small></span>${CH}</span></button><button class="row" data-act="rcv"><span class="in"><span class="tx"><b>받은 기록 합치기</b><small>카톡 메시지를 복사하고 누르세요</small></span>${CH}</span></button><button class="row" data-act="rename"><span class="in"><span class="tx"><b>구분 이름</b><small>합쳤을 때 내 글에 붙는 이름</small></span><span style="color:var(--l2)">${esc(PP.me?.name||'정하기')}</span>${CH}</span></button></div>${f.length?`<h3 class="gh">함께 보는 기록</h3><div class="gr">`:''}${f.map(([k,p])=>`<button class="row" data-act="who" data-k="${esc(k)}"><span class="in"><span class="tx"><b>${esc(p.name)}</b><small>등 ${nf(Object.values(p.recs).filter(r=>r.v).length)}곳, ${fd(p.at)}에 받음</small></span>${CH}</span></button>`).join('')}${f.length?'</div>':''}`;
+  return `<h2 class="sec">함께 보기</h2><div class="gr">${window.HOSTED?`<button class="row" data-act="qr"><span class="in"><span class="tx"><b>QR로 주고받기</b><small>같이 있을 때 한 번만 찍으면 돼요</small></span>${CH}</span></button>`:''}<button class="row" data-act="snds"><span class="in"><span class="tx"><b>기록 보내기</b><small>${!n&&base()?'새로 보낼 기록이 없어요':n?`${base()?'새로 ':''}보낼 기록 ${nf(n)}곳`:'내 등과 글을 카톡으로 보내요'}</small></span>${CH}</span></button><button class="row" data-act="rcv"><span class="in"><span class="tx"><b>받은 기록 합치기</b><small>카톡 메시지를 복사하고 누르세요</small></span>${CH}</span></button><button class="row" data-act="rename"><span class="in"><span class="tx"><b>구분 이름</b><small>합쳤을 때 내 글에 붙는 이름</small></span><span style="color:var(--l2)">${esc(PP.me?.name||'정하기')}</span>${CH}</span></button></div>${f.length?`<h3 class="gh">함께 보는 기록</h3><div class="gr">`:''}${f.map(([k,p])=>`<button class="row" data-act="who" data-k="${esc(k)}"><span class="in"><span class="tx"><b>${esc(p.name)}</b><small>등 ${nf(lit(p.recs))}곳, ${fd(p.at)}에 받음</small></span>${CH}</span></button>`).join('')}${f.length?'</div>':''}`;
 }
 const shareAct={
   other:()=>qrFix.other(),same:()=>qrFix.same(),qr:()=>qrSheet(),qcam:()=>camSheet(),qnum:()=>numSheet(),qgo(){const c=$('qn').value.toUpperCase().replace(/[^0-9A-Z]/g,'');if(!/^[2-9A-Z]{8}$/.test(c)){toast('번호 여덟 자리를 확인해 주세요');return}qrWait(c)},
@@ -456,9 +468,9 @@ const shareAct={
   async pst(){let t='';try{t=await navigator.clipboard.readText()}catch{showPaste();return}take(t)},
   rcv:()=>inSheet(),
   rgo(){take($('bt').value)},
-  who(b){const p=PP.p[b.dataset.k];modal(`<div class="mh"><span></span><h2 id="mt">${esc(p.name)}</h2><button data-act="mx">완료</button></div><div class="card">${esc(p.name)}의 등 ${nf(Object.values(p.recs).filter(r=>r.v).length)}곳과 글 ${nf(Object.values(p.recs).reduce((a,r)=>a+r.notes.length,0))}개를 함께 보고 있어요.</div><button class="big g tap" style="margin-top:12px;flex:none" data-act="mineit" data-k="${esc(b.dataset.k)}">내 기록으로 바꾸기</button><p class="foot">휴대폰을 바꾸거나 앱을 새로 추가해서, 이 기록이 원래 내 것일 때 누르세요.</p><button class="red tap" data-act="drop" data-k="${esc(b.dataset.k)}">이 기록 빼기</button><p class="foot">내 화면에서만 빠지고, 상대방의 일기장은 그대로예요.</p>`,{})},
-  mineit(b){const k=b.dataset.k,p=PP.p[k],n=Object.values(p.recs).filter(r=>r.v).length,m=Object.values(S).filter(r=>r.v).length;modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">내 기록으로 바꾸기</h2><span></span></div><div class="card"><b style="font-weight:600">${esc(p.name)}의 ${nf(n)}곳이 내 기록이 돼요</b><p style="color:var(--l2);margin-top:3px">${m?`지금 내 기록 ${nf(m)}곳에 더해지고, 같은 절은 더 최근 기록이 남아요. `:''}${PP.me?.name?`구분 이름은 '${esc(PP.me.name)}' 그대로예요.`:`구분 이름은 '${esc(p.name)}'이 돼요. 설정에서 바꿀 수 있어요.`}</p></div><div class="snd"><button class="big tap" data-act="mineok" data-k="${esc(k)}">바꾸기</button></div>`,{})},
-  mineok(b){const k=b.dataset.k,p=PP.p[k],was=JSON.stringify({S,PP}),keep=!!PP.me?.name;let n=0,u=Date.now();for(const [id,r] of Object.entries(p.recs))if(r.u>(S[id]?.u||0)){S[id]={...norm(r),u:keep?u:r.u};dirty.add(id);n++}
+  who(b){const p=PP.p[b.dataset.k];modal(`<div class="mh"><span></span><h2 id="mt">${esc(p.name)}</h2><button data-act="mx">완료</button></div><div class="card">${esc(p.name)}의 등 ${nf(lit(p.recs))}곳과 글 ${nf(Object.values(p.recs).reduce((a,r)=>a+r.notes.length,0))}개를 함께 보고 있어요.</div><button class="big g tap" style="margin-top:12px;flex:none" data-act="mineit" data-k="${esc(b.dataset.k)}">내 기록으로 바꾸기</button><p class="foot">휴대폰을 바꾸거나 앱을 새로 추가해서, 이 기록이 원래 내 것일 때 누르세요.</p><button class="red tap" data-act="drop" data-k="${esc(b.dataset.k)}">이 기록 빼기</button><p class="foot">내 화면에서만 빠지고, 상대방의 일기장은 그대로예요.</p>`,{})},
+  mineit(b){const k=b.dataset.k,p=PP.p[k],n=lit(p.recs),m=lit(S);modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">내 기록으로 바꾸기</h2><span></span></div><div class="card"><b style="font-weight:600">${esc(p.name)}의 ${nf(n)}곳이 내 기록이 돼요</b><p style="color:var(--l2);margin-top:3px">${m?`지금 내 기록 ${nf(m)}곳에 더해지고, 같은 절은 더 최근 기록이 남아요. `:''}${PP.me?.name?`구분 이름은 '${esc(PP.me.name)}' 그대로예요.`:`구분 이름은 '${esc(p.name)}'이 돼요. 설정에서 바꿀 수 있어요.`}</p></div><div class="snd"><button class="big tap" data-act="mineok" data-k="${esc(k)}">바꾸기</button></div>`,{})},
+  mineok(b){const k=b.dataset.k,p=PP.p[k],was=JSON.stringify({S,PP}),keep=!!PP.me?.name;let n=0,u=stamp();for(const [id,r] of Object.entries(p.recs))if(r.u>(S[id]?.u||0)){S[id]={...norm(r),u:keep?u:r.u};dirty.add(id);n++}
     if(!keep){PP.me={id:k,name:p.name};PP.sent=0}delete PP.p[k];logWho='';savePeople();persist();push();close();refresh();toast(`${nf(n)}곳을 내 기록으로 바꿨어요`,['되돌리기',()=>undoTo(was)])},
   /* 시험용 기록이 실제 기록에 섞였을 때: 시험 파일과 글까지 똑같은 것만 골라 지운다 */
   async tclean(){const L=await testIn();if(!L.length)return toast('시험용 기록이 없어요');const was=JSON.stringify({S,PP});for(const id of L)delete S[id];persist();refresh();toast(`시험용 기록 ${nf(L.length)}곳을 지웠어요`,['되돌리기',()=>{const o=JSON.parse(was);S=o.S;PP=o.PP;savePeople();persist();refresh()}])},
@@ -527,7 +539,7 @@ function stage(q){
   return[s<25?`상대방을 찾는 중이에요… ${s}초`:`계속 찾는 중이에요… ${s}초\n상대방 앱에 QR 화면이 떠 있어야 해요.`,s>=25];
 }
 function qbar(q){const e=$('qbar');if(!e)return;const run=!q.res&&!q.off&&!(q.met&&q.rn!=null);e.className='qbar'+(run?' run':'');e.firstElementChild.style.width=(q.res?(q.ok?100:pct(q.tx,q.tn)):run?30:pct(q.rx,q.rn))+'%'}
-const qrow=r=>{const n=r.hit.length,all=Object.values(r.p.recs).filter(x=>x.v).length;return n?`${esc(r.p.name)}의 기록 ${nf(n)}곳을 새로 받았어요`:!all?`${esc(r.p.name)}에게는 아직 켠 등이 없어요`:`새로 받을 기록이 없어요. ${esc(r.p.name)}의 ${nf(all)}곳이 이미 다 들어 있어요`};
+const qrow=r=>{const n=r.hit.length,all=lit(r.p.recs);return n?`${esc(r.p.name)}의 기록 ${nf(n)}곳을 새로 받았어요`:!all?`${esc(r.p.name)}에게는 아직 켠 등이 없어요`:`새로 받을 기록이 없어요. ${esc(r.p.name)}의 ${nf(all)}곳이 이미 다 들어 있어요`};
 /* 다른 앱에 다녀오면 휴대폰이 연결을 끊어 두므로, 돌아왔을 때 다시 잇는다 */
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}if(mo?.again&&Date.now()-away>1500&&!(Q?.res&&Q.ok))mo.again()});
 /* 내 QR 보여주기 */
@@ -610,7 +622,7 @@ const qrFix={
   other(){const again=mo.again;PP.me={id:Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(36).padStart(2,'0')).join(''),name:PP.me.name};PP.sent=0;savePeople();refresh();
     const f=mo.flow,o={end:endQ,flow:f,again};modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">기록 받기</h2><span></span></div><div class="qrw">${lamp(true)}</div><p class="qst" id="qst" role="status" style="font-size:17px;color:#fff;min-height:44px">다시 연결하는 중이에요…</p><div class="qbar run" id="qbar"><i></i></div><div class="snd" id="qmore" hidden></div>`,o);again?.()},
   /* 같은 사람: 절마다 더 최근 것을 남겨 내 기록으로 합친다 */
-  same(){const o=mo.done.o;let n=0;for(const x of o?.r||[]){if(!ID[x[0]])continue;const u=+x[5]||0;if(u>(S[x[0]]?.u||0)){S[x[0]]=norm({v:!!x[1],at:x[2],notes:x[3].map(a=>({id:a[0],date:a[1],text:a[2]})),u});dirty.add(x[0]);n++}}persist();push();close();refresh();toast(n?`내 다른 휴대폰의 ${nf(n)}곳을 합쳤어요. 다른 휴대폰에서도 같은 버튼을 눌러 주세요`:'두 휴대폰의 기록이 이미 같아요')},
+  same(){const o=mo.done.o;let n=0;for(const x of o?.r||[]){x[0]=mvd(x[0]);if(!ID[x[0]])continue;const u=+x[5]||0;if(u>(S[x[0]]?.u||0)){S[x[0]]=norm({v:!!x[1],at:x[2],notes:x[3].map(a=>({id:a[0],date:a[1],text:a[2]})),u});dirty.add(x[0]);n++}}persist();push();close();refresh();toast(n?`내 다른 휴대폰의 ${nf(n)}곳을 합쳤어요. 다른 휴대폰에서도 같은 버튼을 눌러 주세요`:'두 휴대폰의 기록이 이미 같아요')},
 };
 
 /* ---------- 데이터 ---------- */
@@ -809,7 +821,7 @@ $('mo').addEventListener('focusin',()=>{fitKb(+typing());for(const t of [150,450
   m.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...m.querySelectorAll('button,input,textarea,a[href]')].filter(x=>x.offsetParent),a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a||!m.contains(document.activeElement)){e.preventDefault();z?.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a?.focus()}});
 }
 /* 취소: 고치던 글이 있으면 되살릴 수 있게 */
-function cancel(){const o=mo,x=$('tx')?.value,d=$('nd')?.value;close();if(o?.nid&&x!=null&&x!==o.was)toast('고치던 내용을 저장하지 않았어요',['이어서 쓰기',()=>{if(cur.id!==o.id)return;noteSheet(o.nid);$('tx').value=x;$('nd').value=d}])}
+function cancel(){const o=mo,x=$('tx')?.value,d=$('nd')?.value;close();if(o?.nid&&x!=null&&(x!==o.was||d!==o.wd))toast('고치던 내용을 저장하지 않았어요',['이어서 쓰기',()=>{if(cur.id!==o.id)return;noteSheet(o.nid);$('tx').value=x;$('nd').value=d}])}
 /* 화면 확대 막기: 앱처럼 크기를 고정한다 */
 for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('#mb'))e.preventDefault()},{passive:false});
@@ -817,7 +829,7 @@ const view=()=>$(cur.view);
 const mh=(t,ok,a)=>`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">${t}</h2><button data-act="${a}">${ok}</button></div>`;
 function noteSheet(nid){
   const id=cur.id,r=rec(id),e=r.notes.find(n=>n.id===nid);let d={};if(!e)try{d=JSON.parse(ls.get('draft.'+id)||'{}')}catch{}
-  modal(`${mh(e?'글 고치기':'새 글','저장','nsave')}<div class="kv"><label for="nd">날짜</label><input type="date" id="nd" max="${today()}"></div><textarea id="tx" placeholder="무엇이 기억에 남았나요?" aria-label="글"></textarea>${e?'<button class="red tap" data-act="ndel">글 지우기</button>':r.v?'':'<p class="foot">저장하면 이 절의 등도 함께 켜져요.</p>'}`,{id,nid:e?.id,was:e?.text},1);
+  modal(`${mh(e?'글 고치기':'새 글','저장','nsave')}<div class="kv"><label for="nd">날짜</label><input type="date" id="nd" max="${today()}"></div><textarea id="tx" placeholder="무엇이 기억에 남았나요?" aria-label="글"></textarea>${e?'<button class="red tap" data-act="ndel">글 지우기</button>':r.v?'':'<p class="foot">저장하면 이 절의 등도 함께 켜져요.</p>'}`,{id,nid:e?.id,was:e?.text,wd:e?.date},1);
   $('tx').value=e?e.text:d.text||'';$('nd').value=e?e.date:d.date||today();
   if(!e)$('tx').oninput=$('nd').oninput=()=>ls.set('draft.'+id,$('tx').value?JSON.stringify({text:$('tx').value,date:$('nd').value}):null);
   $('tx').focus({preventScroll:true});
@@ -844,9 +856,9 @@ function drawLog(){
 function drawMore(){
   $('more').innerHTML=`<div class="hdr"><h1 class="lt">설정</h1></div>
   ${together()}
-  ${TEST!=null?`<h2 class="sec">시험용 화면</h2><div class="gr"><button class="row" data-act="tend"><span class="in"><span class="tx"><b>시험 끝내기</b><small>시험 기록만 지우고 내 화면으로 돌아가요</small></span>${CH}</span></button></div>`:''}<h2 class="sec">화면</h2><div class="gr"><button class="row" role="switch" aria-checked="${big}" data-act="lg"><span class="in"><span class="tx"><b>글자 크게</b></span><span class="sw"></span></span></button>${window.HOSTED&&!alone()?`<button class="row" data-act="guide"><span class="in"><span class="tx"><b>홈 화면에 추가하는 방법</b></span>${CH}</span></button>`:''}</div>
+  ${TEST!=null?`<h2 class="sec">시험용 화면</h2><div class="gr"><button class="row" data-act="tend"><span class="in"><span class="tx"><b>시험 끝내기</b><small>시험 기록만 지우고 내 화면으로 돌아가요</small></span>${CH}</span></button></div>`:''}${window.NEWV?`<h2 class="sec">새 버전</h2><div class="gr"><button class="row" data-act="renew"><span class="in"><span class="tx"><b>새 버전으로 열기</b><small>기록은 그대로 남아요</small></span>${CH}</span></button></div>`:''}<h2 class="sec">화면</h2><div class="gr"><button class="row" role="switch" aria-checked="${big}" data-act="lg"><span class="in"><span class="tx"><b>글자 크게</b></span><span class="sw"></span></span></button>${window.HOSTED&&!alone()?`<button class="row" data-act="guide"><span class="in"><span class="tx"><b>홈 화면에 추가하는 방법</b></span>${CH}</span></button>`:''}</div>
   <h2 class="sec">백업</h2><div class="gr"><button class="row" data-act="bout"><span class="in"><span class="tx"><b>기록 내보내기</b></span>${CH}</span></button><button class="row" data-act="bin"><span class="in"><span class="tx"><b>기록 불러오기</b></span>${CH}</span></button><button class="row" data-act="tclean" id="tc" hidden><span class="in"><span class="tx"><b>시험용 기록 지우기</b><small id="tcn"></small></span>${CH}</span></button></div><p class="foot" id="saved">${esc(SAVED)}</p>
-  <p class="foot" style="margin-top:14px">절 목록은 문화체육관광부 전통사찰 현황(2026년 6월)의 지정 사찰과 한국관광공사 관광정보의 일반 사찰을 합치고 빠진 절을 더한 것으로, 전국의 모든 절이 들어 있지는 않아요. 경계는 통계청 2018년 자료, 고속도로는 © OpenStreetMap 기여자 자료입니다.</p>`;
+  <p class="foot" style="margin-top:14px">절 목록은 문화체육관광부 전통사찰 현황(2026년 6월)의 지정 사찰과 한국관광공사 관광정보의 일반 사찰을 합치고 빠진 절을 더한 것으로, 전국의 모든 절이 들어 있지는 않아요. 경계는 통계청 2018년 자료, 고속도로는 © OpenStreetMap 기여자 자료입니다.</p>${window.HOSTED?`<p class="foot" style="margin-top:10px">앱 버전 ${window.HOSTED}, 절 ${nf(T.length)}곳</p>`:''}`;
   if(window.HOSTED&&TEST==null&&cnt(T)>=100)testIn().then(L=>{if(L.length>20&&$('tc')){$('tc').hidden=false;$('tcn').textContent=`내 기록에 섞인 시험용 ${nf(L.length)}곳`}});
 }
 
@@ -854,7 +866,7 @@ function drawMore(){
 function find(){
   const w=$('q').value.trim().split(/\s+/).filter(Boolean);
   if(!w.length){$('qr').innerHTML=`<h2 class="gh" style="margin-top:6px">지역</h2><ul class="gr">${Object.keys(SL).map(s=>{const a=of(s);return `<li><a class="row" href="#${SL[s]}" data-go="${SL[s]}"><span class="in" style="min-height:48px"><span class="tx"><b>${s}</b></span><span class="num" style="color:var(--l2)">${cnt(a)}/${a.length}</span>${CH}</span></a></li>`}).join('')}</ul>`;return}
-  const A=T.filter(t=>(h=>w.every(x=>h.includes(x)||h.replace(/ /g,'').includes(x)))(t.n+' '+(t.old||'')+' '+t.a+' '+t.s+' '+t.g)).sort((a,b)=>(b.n===w[0])-(a.n===w[0])||b.n.startsWith(w[0])-a.n.startsWith(w[0])||((b.i||[]).length*200+(b.d||'').length)-((a.i||[]).length*200+(a.d||'').length));
+  const A=T.filter(t=>(h=>w.every(x=>h.includes(x)||h.replace(/ /g,'').includes(x)))(t.n+' '+(t.old||'')+' '+t.a+' '+t.s+' '+t.g)).sort((a,b)=>w.includes(b.n)-w.includes(a.n)||w.some(x=>b.n.startsWith(x))-w.some(x=>a.n.startsWith(x))||((b.i||[]).length*200+(b.d||'').length)-((a.i||[]).length*200+(a.d||'').length));
   const R=Object.keys(SL).map(k=>[k,A.filter(t=>t.s===k).length]).filter(x=>x[1]);if(!R.some(x=>x[0]===findS))findS='';const m=findS?A.filter(t=>t.s===findS):A;
   outline();$('qr').innerHTML=A.length?`${A.length>4&&R.length>1?`<div class="chips" role="group" aria-label="지역으로 추리기">${[['',A.length],...R].map(([k,n])=>`<button data-act="fr" data-s="${k}" aria-pressed="${k===findS}">${k||'전체'} <span>${nf(n)}</span></button>`).join('')}</div>`:''}<h2 class="gh" style="margin-top:6px">${nf(m.length)}곳${m.length>80?' 가운데 80곳':''}</h2><ul class="gr">${m.slice(0,80).map(found).join('')}</ul>`:'<p style="padding:60px 20px;text-align:center;color:var(--l2)">찾는 절이 없어요.<br>이름을 짧게 넣어 보세요.</p>';
 }
@@ -998,12 +1010,12 @@ const act={
     const r=rec(id),d=$('nd').value||today(),e=r.notes.find(n=>n.id===nid);if(e){e.text=x;e.date=d}else{r.notes.push({id:Date.now().toString(36),date:d,text:x});ls.set('draft.'+id,null);if(!r.v){r.v=true;r.at||=d}}
     save(id,r);close();if(cur.id===id)drawTemple(id);toast('글을 저장했어요')},
   ndel(){const {id,nid}=mo,o=rec(id),r=rec(id);r.notes=r.notes.filter(n=>n.id!==nid);save(id,r);close();drawTemple(id);toast('글을 지웠어요',['되돌리기',()=>{save(id,o);if(cur.id===id)drawTemple(id)}])},
-  async bout(){const bt=await backup(),a=Object.values(S),n=a.filter(r=>r.v).length,bl=bt.length>3000,k=a.reduce((x,r)=>x+(r.notes?.length||0),0),f=fileOf(`안가본절-백업-${today()}.txt`,bt);
+  async bout(){const bt=await backup(),a=Object.values(S),n=lit(S),bl=bt.length>3000,k=a.reduce((x,r)=>x+(r.notes?.length||0),0),f=fileOf(`안가본절-백업-${today()}.txt`,bt);
     modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">기록 내보내기</h2><span></span></div><div class="card"><b style="font-weight:600">등 ${nf(n)}곳, 글 ${nf(k)}개</b><p style="color:var(--l2);margin-top:3px">휴대폰을 바꾸거나 기록이 지워졌을 때 되살릴 수 있는 사본이에요.</p></div><div class="snd">${canFile(f)?'<button class="big tap" data-act="bfile">파일로 저장하기</button>':''}<button class="big tap ${canFile(f)?'g':''}" data-act="bcopy">복사하기</button></div><p class="foot">${bl&&canFile(f)?'기록이 많아 글자로 옮기면 중간에 잘릴 수 있어요. 파일로 저장해 두세요.':"복사한 뒤에는 카톡 '나와의 채팅'이나 메모에 붙여 넣어 두세요."}</p>`,{f,t:bt})},
   async bfile(){try{if(await saveFile(mo.f))close()}catch{toast('파일로 저장하지 못했어요. 복사하기를 눌러 주세요')}},
   async bcopy(){if(await copy(mo.t))close(),toast('복사했어요. 메모나 카톡에 붙여 넣어 두세요')},
   bin(){takeSheet('기록 불러오기',"내보내 둔 기록을 복사하거나 파일로 준비해 주세요. 지금 기록에 더해지고, 같은 절은 더 최근 기록이 남아요.")},
-  hello(){ls.set('hello','1');close()},fr(b){const x=b.parentElement.scrollLeft;findS=b.dataset.s;find();$('search').scrollTop=0;const c=document.querySelector('.chips'),e=c?.querySelector('[aria-pressed=true]');if(c){c.scrollLeft=x;c.scrollTo({left:e.offsetLeft-c.clientWidth/2+e.offsetWidth/2,behavior:quiet.matches?'auto':'smooth'})}},tend(){for(const k of Object.keys(localStorage))if(/^test[^:]*:/.test(k))localStorage.removeItem(k);location.href='./'},guide(){guide()},
+  renew(){location.reload()},hello(){ls.set('hello','1');close()},fr(b){const x=b.parentElement.scrollLeft;findS=b.dataset.s;find();$('search').scrollTop=0;const c=document.querySelector('.chips'),e=c?.querySelector('[aria-pressed=true]');if(c){c.scrollLeft=x;c.scrollTo({left:e.offsetLeft-c.clientWidth/2+e.offsetWidth/2,behavior:quiet.matches?'auto':'smooth'})}},tend(){for(const k of Object.keys(localStorage))if(/^test[^:]*:/.test(k))localStorage.removeItem(k);location.href='./'},guide(){guide()},
   async ins(){const e=window.BIP;if(!e)return;window.BIP=null;e.prompt();const r=await e.userChoice;if(r.outcome==='accepted'){ls.set('hello','1');close();toast('설치하고 있어요. 이제 홈 화면의 등불 아이콘으로 열어 주세요')}else if($('ins'))$('ins').hidden=true},
   ...shareAct,
   lg(b){big=!big;ls.set('big',big?'1':null);document.documentElement.classList.toggle('lg',big);b.setAttribute('aria-checked',big)},
@@ -1048,11 +1060,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mo)cancel();const g
 $('rs2').onchange=e=>goSide(e.target.value);
 $('gs').onchange=e=>{R.g=e.target.value;drawRegion(R.s);$('list').scrollTop=0;if(R.det===2)setDet(1);fly(target(R.g))};
 addEventListener('hashchange',route);
+/* 다른 창(브라우저와 앱)에서 적은 기록을 바로 이어받는다 */
+function sync(){let ch=pull();const p=ls.get(PK);if(p&&p!==JSON.stringify(PP))try{PP=cleanPeople(JSON.parse(p));ch=true;cur.stale=true}catch{}if(ch&&T.length&&!mo)refresh()}
+addEventListener('storage',e=>{if(e.key===null||e.key.endsWith(KEY)||e.key.endsWith(PK))sync()});
+/* 새 버전: 막 열었을 때는 바로 바꾸고, 쓰는 중이면 물어본다 */
+const busy=()=>!!mo||K.ph==='run'||typing();
+function fresh(){if(!window.NEWV)return;if(performance.now()<12000&&cur.view==='home'&&!hist&&!busy())return location.reload();if(!busy())toast('새 버전이 준비됐어요',['새로 열기',()=>location.reload()]);if(cur.view==='more'&&!mo)drawMore()}
+window.onNEW=fresh;let chk=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;sync();if(Date.now()-chk>6e4){chk=Date.now();window.SWR?.update?.().catch(()=>{})}fresh()});
+if(window.HOSTED)navigator.storage?.persist?.().catch(()=>{});
 big=ls.get('big')==='1';document.documentElement.classList.toggle('lg',big);
 const get=async f=>{const r=await fetch(f);if(!r.ok)throw 0;return r.json()};
 Promise.all([get('temples.json'),get('map.json')]).then(([t,m])=>{
-  T=t;for(const x of T)ID[x.id]=x;PR=m.filter(x=>x.k==='p');RD=m.filter(x=>x.k==='r');MU=m.filter(x=>x.k==='m');
-  const got=location.hash==='#in';if(got)history.replaceState(null,'','#log');$('load').hidden=true;drawLog();route();connect();if(got)inbox();else welcome();
+  T=t;for(const x of T)ID[x.id]=x;if(move(S))persist();if(Object.values(PP.p).map(p=>move(p.recs)).some(Boolean))savePeople();PR=m.filter(x=>x.k==='p');RD=m.filter(x=>x.k==='r');MU=m.filter(x=>x.k==='m');
+  const got=location.hash==='#in';if(got)history.replaceState(null,'','#log');$('load').hidden=true;drawLog();route();connect();if(got)inbox();else welcome();setTimeout(fresh,300);
 }).catch(e=>{console.error(e);$('load').hidden=false;$('loadt').textContent='지도 자료를 불러오지 못했어요. 새로고침해 주세요.'});
 }
 </script>
