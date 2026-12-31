@@ -452,13 +452,15 @@ function qst(t,bad){const e=$('qst');if(e){e.textContent=t;e.classList.toggle('b
 async function link(code,onget,onfail,wait){
   if(Q)endQ();const q=Q={code,rooms:[],got:0,ok:0};awake();
   if(!navigator.onLine){onfail(1);return}
-  if(wait)q.to=setTimeout(()=>{if(Q===q&&!(q.got&&q.ok))onfail()},wait);
+  if(wait)q.to=setTimeout(()=>{if(Q===q&&!(q.got&&q.ok))onfail(q.met?3:q.live?.()?2:1)},wait);
   let L;try{L=await import('./p2p.js')}catch{if(Q===q)onfail(1);return}
   if(Q!==q)return;const mine_=JSON.stringify(parcel(0)),T=top1(S),fin=()=>{if(q.got&&q.ok){clearTimeout(q.to);setTimeout(()=>{if(Q===q)endQ()},2500)}};
-  for(const join of window.P2P_URLS?[L.nostr]:[L.nostr,L.torrent])try{
-    const room=join({appId:'angabonjeol-gift-map',password:code,...(window.P2P_URLS?{relayConfig:{urls:window.P2P_URLS}}:{})},'r'+code),rec=room.makeAction('rec'),ok=room.makeAction('ok');q.rooms.push(room);
+  q.live=()=>[...Object.values(L.ns()),...Object.values(L.ts())].filter(w=>w?.readyState===1).length;
+  for(const join of [L.nostr,L.torrent])try{
+    const room=join({appId:'angabonjeol-gift-map',password:code,...(window.P2P_URLS?{relayConfig:{urls:join===L.nostr?window.P2P_URLS:['ws://localhost:1']}}:{})},'r'+code),rec=room.makeAction('rec'),ok=room.makeAction('ok');q.rooms.push(room);
     rec.onMessage((d,{peerId})=>{if(Q!==q)return;let r;try{const o=unparcel(JSON.parse(d));r=merge(o);ok.send(o.t,{target:peerId}).catch(()=>{});if(!q.got){q.got=1;onget(r)}}catch{return}fin()});
     ok.onMessage(t=>{if(Q!==q||q.ok)return;q.ok=1;PP.sent=Math.max(PP.sent||0,+t===T?T:0);savePeople();refresh();if(q.got)qst('서로 다 주고받았어요.');fin()});
+    room.onError(e=>{if(Q===q&&/peer-connect|handshake/.test(e.code))q.met=1});
     room.onPeerJoin(({peerId})=>{rec.send(mine_,{target:peerId}).catch(()=>{})});
   }catch{}
 }
@@ -481,7 +483,7 @@ function qrDone(r,st){
 const retry=t=>{qst(t,1);if($('qmore'))$('qmore').innerHTML='<div class="snd" style="margin-top:12px"><button class="big g tap" data-act="qr">내 QR 보여주기</button></div>'};
 function qrWait(code){
   modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">연결하는 중</h2><span></span></div><div class="qrw">${lamp(true)}</div><p class="qst" id="qst" role="status">두 휴대폰을 잇고 있어요. 상대방 화면의 QR을 닫지 말고 잠시 기다려 주세요.</p><div class="snd" id="qmore" hidden><button class="big tap" data-act="qcam">다시 찍기</button><button class="big g tap" data-act="snds">카톡으로 보내기</button></div>`,{end:endQ});const me=mo;
-  link(code,r=>{if(mo===me)qrDone(r,'서로 주고받는 중이에요…')},off=>{if(mo!==me)return;qst(off?'인터넷에 연결되어 있지 않아요. 연결한 뒤 다시 찍어 주세요.':'연결하지 못했어요. 두 휴대폰을 같은 와이파이에 연결하고 다시 해 보거나, 카톡으로 보내 주세요.',1);$('qmore').hidden=false},30000);
+  link(code,r=>{if(mo===me)qrDone(r,'서로 주고받는 중이에요…')},why=>{if(mo!==me)return;qst({1:'인터넷이 안 되거나 지금 쓰는 와이파이가 연결을 막고 있어요. 다른 인터넷으로 바꾸거나 카톡으로 보내 주세요.',2:'상대방을 찾지 못했어요. 상대방 화면에 QR이 떠 있는지 보고 다시 찍어 주세요.',3:'두 휴대폰의 통신망이 서로 막고 있어요. 같은 와이파이에 연결하고 다시 찍어 주세요.'}[why],1);$('qmore').hidden=false},30000);
 }
 async function qrRead(t){
   const m=/^J1:([2-9A-Z]{8}):([\s\S]*)$/.exec(t);if(!m){return false}
