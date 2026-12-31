@@ -237,6 +237,9 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none;touch-action:pan-x}.chips::-webkit-scrollbar{display:none}.chips button{flex:none;height:38px;padding:0 14px;border-radius:19px;background:var(--sh);font-size:15px;color:#fff}.chips span{color:var(--l2);margin-inline-start:2px}.chips [aria-pressed=true]{background:#f2f2f7;color:#000;font-weight:600}.chips [aria-pressed=true] span{color:#555}
 .fr .in{align-items:center;padding-block:11px}.fr .tx{min-width:0}.fr b{font-weight:600!important}.fr b i{font-style:normal;margin-inline-start:8px;font-weight:600;color:#d1d1d6;font-size:15px}.fr small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr .fd1{color:var(--l3);font-size:14px}
 .spot{width:46px;height:62px;flex:none}.spot use{fill:#4a4a4e;stroke:#1c1c1e;stroke-width:3}.spot .me{fill:#a5a5ab}
+/* 안내 글: 낱말 가운데에서 끊지 않고, 줄 길이를 고르게, 문장마다 줄을 나눈다 */
+.qst,.foot,#mo p,#toast,.dsc,.wr,.fr small{word-break:keep-all;overflow-wrap:anywhere}.qst{white-space:pre-line}.qst,#mo p,#toast span{text-wrap:balance}#mo .card p{text-wrap:pretty}
+#log p,#qr p{text-wrap:balance;word-break:keep-all}#log .log p{text-wrap:wrap}
 </style>
 </head>
 <body>
@@ -511,15 +514,15 @@ async function link(code,draw){
 const pct=(a,b)=>b?Math.round(a/b*100):100;
 function stage(q){
   const s=Math.round((Date.now()-q.t0)/1000);
-  if(q.off)return['인터넷에 연결되어 있지 않아요. 연결한 뒤 다시 해 주세요.',1];
-  if(q.broken&&!q.res)return['받은 기록을 읽지 못했어요. 양쪽 앱을 껐다 켠 뒤 다시 해 주세요.',1];
+  if(q.off)return['인터넷에 연결되어 있지 않아요.\n연결한 뒤 다시 해 주세요.',1];
+  if(q.broken&&!q.res)return['받은 기록을 읽지 못했어요.\n양쪽 앱을 껐다 켠 뒤 다시 해 주세요.',1];
   if(q.met){
-    if(q.cutoff&&!q.res)return[`중간에 끊겼어요 (${nf(q.rx)}/${nf(q.rn||0)}곳). 상대방 화면을 켜 두면 다시 받아요.`,1];
-    if(!q.res)return[q.rn==null?'상대방과 연결됐어요. 기록을 기다리는 중이에요…':`기록을 받는 중이에요. ${nf(q.rx)}/${nf(q.rn)}곳`];
-    return[q.ok?'서로 다 주고받았어요.':`받기 끝. 내 기록을 보내는 중이에요. ${nf(q.tx)}/${nf(q.tn)}곳`]}
-  if(q.blocked)return['상대방을 찾았는데 통신망이 연결을 막고 있어요. 두 휴대폰을 같은 와이파이에 연결해 주세요. 계속 시도하는 중이에요.',1];
-  if(!q.live())return[s<12?'인터넷 중계망에 접속하는 중이에요…':'중계망에 접속이 안 돼요. 다른 와이파이나 데이터로 바꿔 보세요. 계속 시도하는 중이에요.',s>=12];
-  return[s<25?`상대방을 찾는 중이에요… ${s}초`:`아직 상대방을 찾지 못했어요. 상대방 앱에 QR 화면이 떠 있어야 해요. 계속 찾는 중이에요. ${s}초`,s>=25];
+    if(q.cutoff&&!q.res)return[`중간에 끊겼어요 (${nf(q.rx)}/${nf(q.rn||0)}곳).\n상대방 화면을 켜 두면 다시 받아요.`,1];
+    if(!q.res)return[q.rn==null?'상대방과 연결됐어요.\n기록을 기다리는 중이에요…':`기록을 받는 중이에요\n${nf(q.rx)}/${nf(q.rn)}곳`];
+    return[q.ok?'서로 다 주고받았어요.':`내 기록을 보내는 중이에요. ${nf(q.tx)}/${nf(q.tn)}곳`]}
+  if(q.blocked)return['통신망이 연결을 막고 있어요.\n두 휴대폰을 같은 와이파이에 연결해 주세요.',1];
+  if(!q.live())return[s<12?'인터넷에 접속하는 중이에요…':'인터넷 접속이 잘 안 돼요.\n다른 와이파이나 데이터로 바꿔 보세요.',s>=12];
+  return[s<25?`상대방을 찾는 중이에요… ${s}초`:`계속 찾는 중이에요… ${s}초\n상대방 앱에 QR 화면이 떠 있어야 해요.`,s>=25];
 }
 function qbar(q){const e=$('qbar');if(!e)return;const run=!q.res&&!q.off&&!(q.met&&q.rn!=null);e.className='qbar'+(run?' run':'');e.firstElementChild.style.width=(q.res?(q.ok?100:pct(q.tx,q.tn)):run?30:pct(q.rx,q.rn))+'%'}
 const qrow=r=>{const n=r.hit.length,all=Object.values(r.p.recs).filter(x=>x.v).length;return n?`${esc(r.p.name)}의 기록 ${nf(n)}곳을 새로 받았어요`:!all?`${esc(r.p.name)}에게는 아직 켠 등이 없어요`:`새로 받을 기록이 없어요. ${esc(r.p.name)}의 ${nf(all)}곳이 이미 다 들어 있어요`};
@@ -533,18 +536,20 @@ async function qrSheet(){
   if(!code){code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>QA[x%32]).join('');ls.set('qr',JSON.stringify({c:code,t:Date.now()}))}
   /* 전부 들어가면 전부, 아니면 새 기록만, 그것도 넘치면 번호만 담는다 */
   let data='',big=false;const lim=navigator.onLine?450:1000;try{for(const a of new Set([0,base()])){if(a&&!pending(a).length)continue;const b=await zip(parcel(a));if(b.length<=lim){data=b45(b);break}}big=!data}catch{big=true}
-  modal(`<div class="mh"><button data-act="mx">닫기</button><h2 id="mt">QR로 주고받기</h2><span></span></div><div class="qrb" id="qrb" role="img" aria-label="상대방이 찍을 QR"></div><p class="qrc">카메라가 안 되면 번호 <b>${show8(code)}</b></p><p class="qst" id="qst" role="status">상대방 앱에서 '상대방 QR 찍기'로 이 화면을 비춰 주세요.</p><div class="qbar" id="qbar" hidden><i></i></div><div class="snd"><button class="big tap" data-act="qcam">상대방 QR 찍기</button></div>`,{end:endQ});const me=mo;
-  try{const {qr}=await qlib();if(mo!==me)return;$('qrb').innerHTML=qr(`J1:${code}:${data}`)}catch{if(mo===me)qst('QR을 만들지 못했어요. 앱을 껐다 켜 주세요.',1);return}
-  if(big&&!navigator.onLine)return qst('기록이 많아 QR 한 장에 담지 못했어요. 인터넷에 연결하고 다시 열어 주세요.',1);
+  modal(`<div class="mh"><button data-act="mx">닫기</button><h2 id="mt">QR로 주고받기</h2><span></span></div><div class="qrb" id="qrb" role="img" aria-label="상대방이 찍을 QR"></div><p class="qrc">카메라가 안 되면 번호 <b>${show8(code)}</b></p><p class="qst" id="qst" role="status">상대방이 '상대방 QR 찍기'로 비추면 돼요</p><div class="qbar" id="qbar" hidden><i></i></div><div class="snd"><button class="big tap" data-act="qcam">상대방 QR 찍기</button></div>`,{end:endQ});const me=mo;
+  try{const {qr}=await qlib();if(mo!==me)return;$('qrb').innerHTML=qr(`J1:${code}:${data}`)}catch{if(mo===me)qst('QR을 만들지 못했어요.\n앱을 껐다 켜 주세요.',1);return}
+  if(big&&!navigator.onLine)return qst('기록이 많아 QR 한 장에 못 담았어요.\n인터넷에 연결하고 다시 열어 주세요.',1);
   me.flow={};me.again=()=>link(code,q=>{if(mo?.flow!==me.flow)return;if(q.res)return qrDone(q);
-    if(q.met||q.blocked){const [t,b]=stage(q);qst(t,b);$('qbar').hidden=!q.met;qbar(q)}else if(!q.off&&!q.live()&&Date.now()-q.t0>12000)qst('중계망에 접속이 안 돼요. 다른 와이파이나 데이터로 바꿔 보세요.',1);else if(q.live())qst("준비됐어요. 상대방 앱에서 '상대방 QR 찍기'로 이 화면을 비춰 주세요.")});
+    if(q.met||q.blocked){const [t,b]=stage(q);qst(t,b);$('qbar').hidden=!q.met;qbar(q)}else if(!q.off&&!q.live()&&Date.now()-q.t0>12000)qst('인터넷 접속이 잘 안 돼요.\n다른 와이파이나 데이터로 바꿔 보세요.',1);else if(q.live())qst("상대방이 '상대방 QR 찍기'로 비추면 돼요")});
   me.again();
 }
 const recList=r=>`<ul class="gr">${r.hit.slice(0,30).map(id=>{const t=ID[id],q=r.p.recs[id];return `<li><a class="row" href="#${id}" data-go="${id}">${lamp(q.v)}<span class="in"><span class="tx"><b>${esc(t.n)}</b><small>${esc(gn(t))}${last(q)?', '+fd(last(q)):''}</small></span>${CH}</span></a></li>`}).join('')}</ul>${r.hit.length>30?`<p class="foot">외 ${nf(r.hit.length-30)}곳은 기록 화면에서 볼 수 있어요.</p>`:''}`;
 /* 결과: 실제로 저장된 뒤에만 연다 */
 function qrDone(q,again){
   const r=q.res;if(mo?.done===r){if(!r.own)paintDone(q);return}
-  refresh();if(r.own){modal(`<div class="mh"><button data-act="mx">닫기</button><h2 id="mt">누구의 휴대폰인가요?</h2><span></span></div><p class="qst" id="qst">두 휴대폰이 같은 사람으로 등록되어 있어요. 서로 다른 사람이면 한쪽에서만 누르면 되고, 둘 다 내 휴대폰이면 양쪽에서 눌러 주세요.</p><div class="snd"><button class="big tap" data-act="other">서로 다른 사람이에요</button><button class="big g tap" data-act="same">둘 다 내 휴대폰이에요</button></div>`,{end:endQ,done:r,flow:mo?.flow,again:again||mo?.again});return}
+  refresh();if(r.own){modal(`<div class="mh"><button data-act="mx">닫기</button><h2 id="mt">누구의 휴대폰인가요?</h2><span></span></div><p class="qst" id="qst">두 휴대폰이 같은 사람으로 되어 있어요.
+다른 사람이면 한쪽에서만,
+둘 다 내 휴대폰이면 양쪽에서 눌러 주세요.</p><div class="snd"><button class="big tap" data-act="other">서로 다른 사람이에요</button><button class="big g tap" data-act="same">둘 다 내 휴대폰이에요</button></div>`,{end:endQ,done:r,flow:mo?.flow,again:again||mo?.again});return}
   const me={end:endQ,done:r,flow:mo?.flow,again:again||mo?.again};
   modal(`<div class="mh"><span></span><h2 id="mt">${r.hit.length?'합쳤어요':'연결됐어요'}</h2><button data-act="mx">완료</button></div><div class="card" style="flex:none"><b style="font-weight:600">${qrow(r)}</b><p style="color:var(--l2);margin-top:3px" id="qst" role="status"></p><div class="qbar" id="qbar"><i></i></div></div><div id="qmore"></div>${r.hit.length?`<div style="margin-top:12px">${recList(r)}</div>`:''}`,me);
   paintDone(q);
@@ -552,7 +557,7 @@ function qrDone(q,again){
 function paintDone(q){
   if(!q.res.hit?.length&&$('mt'))$('mt').textContent=q.ok?'다 주고받았어요':q.inline&&!q.met?'이미 다 있어요':'기록 보내는 중';
   if(q.ok){qst('서로 다 주고받았어요.');qbar({res:1,ok:1});return}
-  if(q.inline&&!q.met){const s=(Date.now()-q.t0)/1000;$('qbar').hidden=!!q.off||s>40;qbar(q);if(q.off||s>40){qst('받기는 끝났어요. 내 기록은 아직 안 갔으니, 이번엔 상대방이 내 QR을 찍어 주세요.');if(!$('qmore').firstChild)$('qmore').innerHTML='<div class="snd" style="margin-top:12px"><button class="big g tap" data-act="qr">내 QR 보여주기</button></div>'}else qst('내 기록도 보내려고 상대방과 연결하는 중이에요…');return}
+  if(q.inline&&!q.met){const s=(Date.now()-q.t0)/1000;$('qbar').hidden=!!q.off||s>40;qbar(q);if(q.off||s>40){qst('내 기록은 아직 안 갔어요. 이번엔 상대방이 내 QR을 찍어 주세요.');if(!$('qmore').firstChild)$('qmore').innerHTML='<div class="snd" style="margin-top:12px"><button class="big g tap" data-act="qr">내 QR 보여주기</button></div>'}else qst('내 기록도 보내려고 상대방과 연결하는 중이에요…');return}
   $('qbar').hidden=false;const [t,b]=stage(q);qst(t,b);qbar(q);
 }
 /* 찍은 쪽이 기다리는 화면 */
@@ -576,23 +581,23 @@ async function qrRead(t){
 async function qrPhoto(f){
   let t='';try{const {read}=await qlib(),b=await createImageBitmap(f),cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
     for(const m of [1000,1600,700,2400]){const k=Math.min(1.5,m/Math.max(b.width,b.height));cv.width=b.width*k;cv.height=b.height*k;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(b,0,0,cv.width,cv.height);if(t=read(x.getImageData(0,0,cv.width,cv.height)))break}}catch{}
-  if(!t)return qst('사진에서 QR을 찾지 못했어요. QR이 크고 또렷하게 나온 사진을 골라 주세요.',1);
-  if(!await qrRead(t))qst('안가본절 앱의 QR이 아니에요. 다른 사진을 골라 주세요.',1);
+  if(!t)return qst('사진에서 QR을 찾지 못했어요.\nQR이 크고 또렷한 사진을 골라 주세요.',1);
+  if(!await qrRead(t))qst('안가본절 앱의 QR이 아니에요.\n다른 사진을 골라 주세요.',1);
 }
 /* 상대방 QR 찍기 */
 function endCam(){const c=cam;cam=null;c?.s?.getTracks().forEach(t=>t.stop())}
 async function camSheet(){
   if(!PP.me?.name)return nameSheet('qcam');
-  modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">상대방 QR 찍기</h2><span></span></div><div class="cam"><video id="vid" playsinline muted autoplay></video><i></i></div><p class="qst" id="qst" role="status">상대방 앱의 QR을 네모 안에 비춰 주세요.</p><div class="snd"><label class="big g tap" style="cursor:pointer">사진에서 QR 불러오기<input type="file" id="qf" class="pic" accept="image/*"></label><button class="big g tap" data-act="qnum">번호로 연결하기</button></div>`,{end:endCam});
+  modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">상대방 QR 찍기</h2><span></span></div><div class="cam"><video id="vid" playsinline muted autoplay></video><i></i></div><p class="qst" id="qst" role="status">상대방 QR을 네모 안에 비춰 주세요</p><div class="snd"><label class="big g tap" style="cursor:pointer">사진에서 QR 불러오기<input type="file" id="qf" class="pic" accept="image/*"></label><button class="big g tap" data-act="qnum">번호로 연결하기</button></div>`,{end:endCam});
   const me=mo,c=cam={s:null};
   $('qf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&mo===me)await qrPhoto(f)};
   try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});if(cam!==c){s.getTracks().forEach(t=>t.stop());return}c.s=s;const v=$('vid');v.srcObject=s;await v.play().catch(()=>{});
-  }catch{if(mo===me){document.querySelector('.cam').hidden=true;qst('카메라를 쓸 수 없어요. 휴대폰 설정에서 카메라를 허용하거나, 상대방 화면의 번호로 연결해 주세요.',1)}return}
+  }catch{if(mo===me){document.querySelector('.cam').hidden=true;qst('카메라를 쓸 수 없어요.\n설정에서 허용하거나 번호로 연결해 주세요.',1)}return}
   const {read}=await qlib();let D=null;try{if('BarcodeDetector'in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))D=new BarcodeDetector({formats:['qr_code']})}catch{}
   const cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});let turn=0;
   while(cam===c){const v=$('vid');if(v?.videoWidth){const w=v.videoWidth,h=v.videoHeight,k=Math.min(w,h)*(turn++%2?1:.8),z=Math.min(k,turn%3?800:1080);cv.width=cv.height=z;x.drawImage(v,(w-k)/2,(h-k)/2,k,k,0,0,z,z);let t='';
       try{if(D)t=(await D.detect(cv))[0]?.rawValue||''}catch{D=null}if(!t)t=read(x.getImageData(0,0,z,z));
-      if(t&&cam===c){if(await qrRead(t)){endCam();return}qst('안가본절 앱의 QR이 아니에요. 상대방 앱의 QR을 비춰 주세요.',1)}}
+      if(t&&cam===c){if(await qrRead(t)){endCam();return}qst('안가본절 앱의 QR이 아니에요.\n상대방 앱의 QR을 비춰 주세요.',1)}}
     await new Promise(r=>setTimeout(r,90))}
 }
 function numSheet(){modal(`${mh('번호로 연결하기','연결','qgo')}<input id="qn" class="tin" maxlength="11" placeholder="예: AB2C D3E4" aria-label="연결 번호" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><p class="foot">상대방의 'QR로 주고받기' 화면에 나온 번호 여덟 자리예요. 떨어져 있어도 인터넷만 되면 연결할 수 있어요.</p>`,{});$('qn').onkeydown=e=>{if(e.key==='Enter')shareAct.qgo()}}
