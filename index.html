@@ -854,7 +854,7 @@ function drawMore(){
 function find(){
   const w=$('q').value.trim().split(/\s+/).filter(Boolean);
   if(!w.length){$('qr').innerHTML=`<h2 class="gh" style="margin-top:6px">지역</h2><ul class="gr">${Object.keys(SL).map(s=>{const a=of(s);return `<li><a class="row" href="#${SL[s]}" data-go="${SL[s]}"><span class="in" style="min-height:48px"><span class="tx"><b>${s}</b></span><span class="num" style="color:var(--l2)">${cnt(a)}/${a.length}</span>${CH}</span></a></li>`}).join('')}</ul>`;return}
-  const A=T.filter(t=>w.every(x=>(t.n+' '+(t.old||'')+' '+t.a+' '+t.s+' '+t.g).includes(x))).sort((a,b)=>(b.n===w[0])-(a.n===w[0])||b.n.startsWith(w[0])-a.n.startsWith(w[0])||((b.i||[]).length*200+(b.d||'').length)-((a.i||[]).length*200+(a.d||'').length));
+  const A=T.filter(t=>(h=>w.every(x=>h.includes(x)||h.replace(/ /g,'').includes(x)))(t.n+' '+(t.old||'')+' '+t.a+' '+t.s+' '+t.g)).sort((a,b)=>(b.n===w[0])-(a.n===w[0])||b.n.startsWith(w[0])-a.n.startsWith(w[0])||((b.i||[]).length*200+(b.d||'').length)-((a.i||[]).length*200+(a.d||'').length));
   const R=Object.keys(SL).map(k=>[k,A.filter(t=>t.s===k).length]).filter(x=>x[1]);if(!R.some(x=>x[0]===findS))findS='';const m=findS?A.filter(t=>t.s===findS):A;
   outline();$('qr').innerHTML=A.length?`${A.length>4&&R.length>1?`<div class="chips" role="group" aria-label="지역으로 추리기">${[['',A.length],...R].map(([k,n])=>`<button data-act="fr" data-s="${k}" aria-pressed="${k===findS}">${k||'전체'} <span>${nf(n)}</span></button>`).join('')}</div>`:''}<h2 class="gh" style="margin-top:6px">${nf(m.length)}곳${m.length>80?' 가운데 80곳':''}</h2><ul class="gr">${m.slice(0,80).map(found).join('')}</ul>`:'<p style="padding:60px 20px;text-align:center;color:var(--l2)">찾는 절이 없어요.<br>이름을 짧게 넣어 보세요.</p>';
 }
