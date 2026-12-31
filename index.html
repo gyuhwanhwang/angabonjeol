@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="안가본절">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>window.HOSTED="2026.12.31 23:17";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
+<script>window.HOSTED="2026.12.31 23:24";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
 <style>
 @font-face{font-family:Pretendard;font-weight:400 500;font-display:swap;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}
 @font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}
@@ -248,8 +248,10 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
 #inc[aria-checked=true] .cb{background:rgba(255,179,64,.2)}#inc[aria-checked=true] small{color:var(--tint)}
 .ring{width:100px;height:100px;border-radius:50%;border:3px solid rgba(255,200,110,.75);display:grid;place-items:center;position:relative;box-shadow:0 0 44px rgba(255,160,40,.35)}.ring i{position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 50% 55%,#fff0c4,#ffc452 45%,#f79a1e);transition:transform .2s var(--sp)}.ring svg{position:relative;width:50px;height:43px;fill:none;stroke:#7a4300;stroke-width:1.7;stroke-linecap:round;transition:transform .2s var(--sp)}
 .shut:active .ring :is(i,svg){transform:scale(.9)}.shut:disabled .ring{border-color:#48484a;box-shadow:none}.shut:disabled .ring i{background:#2c2c2e}.shut:disabled .ring svg{stroke:#6c6c70}.shut:disabled b{color:var(--l2)}
-.ck{width:20px;height:20px;flex:none;margin-right:10px;color:var(--tint);stroke-width:2.4}
+.sl{width:20px;flex:none;display:grid;place-items:center}.sl .ck{width:20px;height:20px;color:var(--tint);stroke-width:2.6}.row .in>.num{color:var(--l2)}.pk b{color:var(--tint)}.pk b i{font-style:normal;font-weight:400;font-size:15px;margin-inline-start:8px;opacity:.85}
 .lg .set small{font-size:17px}.lg .set b{font-size:18px}
+/* 긴 목록은 시트 맨 아래까지 이어서 흐르게: 아래 여백은 목록 안에 둔다 */
+#mo:not(.kb) .bx{padding-bottom:0}#mo:not(.kb) .bd{padding-bottom:calc(18px + var(--sb))}#mo .bs{overflow:visible;flex:none;padding-bottom:0}#mo .bx::after{z-index:-1}
 </style>
 </head>
 <body>
@@ -903,9 +905,9 @@ function pickUI(){
 }
 /* 어디서 뽑을지: 전국이나 시·도를 고르고, 시·도 안에서는 시군구까지 고른다 */
 const CK='<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-const wrow=(t,n,on,at,ch)=>`<li><button class="row" ${at} ${on?'aria-current="true"':''}><span class="in" style="min-height:52px"><span class="tx"><b>${esc(t)}</b></span>${on?CK:''}<span class="num" style="color:var(--l2)">${nf(n)}곳</span>${ch?CH:''}</span></button></li>`;
+const wrow=(t,n,on,at,ch,more)=>`<li><button class="row ${on?'pk':''}" ${at} ${on?'aria-current="true"':''}><span class="in" style="min-height:52px"><span class="tx"><b>${esc(t)}${on&&more?`<i>${esc(more)}</i>`:''}</b></span><span class="num">${nf(n)}곳</span><span class="sl">${ch?CH:on?CK:''}</span></span></button></li>`;
 function whereSheet(s){
-  if(!s)return modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">어디서 뽑을까요?</h2><span></span></div><div class="bs"><ul class="gr">${wrow('전국',left(T),K.sc==='all','data-act="w1" data-s=""')}</ul><ul class="gr" style="margin-top:14px">${Object.keys(SL).map(o=>wrow(o,left(of(o)),K.sc==='reg'&&K.s===o,`data-act="w1" data-s="${o}"`,o!=='세종')).join('')}</ul></div>`,{});
+  if(!s)return modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">어디서 뽑을까요?</h2><span></span></div><div class="bs"><ul class="gr">${wrow('전국',left(T),K.sc==='all','data-act="w1" data-s=""')}</ul><ul class="gr" style="margin-top:14px">${Object.keys(SL).map(o=>wrow(o,left(of(o)),K.sc==='reg'&&K.s===o,`data-act="w1" data-s="${o}"`,o!=='세종',o==='세종'?'':K.g||'전체')).join('')}</ul></div>`,{});
   const a=of(s),gs=[...new Set(a.map(t=>t.g))].sort((x,y)=>x.localeCompare(y,'ko')),me=K.sc==='reg'&&K.s===s;
   modal(`<div class="mh"><button data-act="where">시·도</button><h2 id="mt">${s}</h2><span></span></div><div class="bs"><ul class="gr">${wrow(s+' 전체',left(a),me&&!K.g,`data-act="w2" data-s="${s}" data-g=""`)}</ul><ul class="gr" style="margin-top:14px">${gs.map(g=>wrow(g,left(a.filter(t=>t.g===g)),me&&K.g===g,`data-act="w2" data-s="${s}" data-g="${esc(g)}"`)).join('')}</ul></div>`,{});
 }
