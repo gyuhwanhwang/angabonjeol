@@ -213,6 +213,14 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
 .qst{text-align:center;color:var(--l2);font-size:15px;line-height:22px;margin:10px 8px 0}.card .qst,.card #qst{text-align:start}.bad{color:#ffb340!important}
 .cam{position:relative;flex:none;width:min(100%,46vh);aspect-ratio:1;margin:4px auto 0;border-radius:28px;overflow:hidden;background:#000}.cam video{width:100%;height:100%;object-fit:cover;display:block}.cam i{position:absolute;inset:10%;border:3px solid rgba(255,255,255,.85);border-radius:22px}
 .qrw{display:grid;place-items:center;padding:26px 0 10px}.qrw .lamp{width:72px;height:72px;animation:pl 1.4s ease-in-out infinite alternate}
+/* 기록 정리 */
+.hdr{display:flex;align-items:center;gap:10px;margin:0 0 16px;min-height:44px}.hdr .lt{flex:1;margin:0 4px}.hdr h1:not(.lt){flex:1;text-align:center;font-size:17px;font-weight:600}.hdr .cir{color:#fff;flex:none}
+#more{padding-top:calc(var(--st) + 12px)}#more .sec:first-of-type{margin-top:12px}
+.folds{margin-top:18px}.folds section{border-bottom:.5px solid var(--sep)}.folds section:last-child{border:0}
+.fold{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:0 4px;text-align:start;position:sticky;top:calc(-1*(var(--st) + 20px));z-index:2;background:#000}.fold b{flex:1;font-size:22px;font-weight:700;letter-spacing:-.02em}.fold .num{color:var(--l2);font-size:15px}.fold .ch{width:17px;height:17px;color:#8e8e93;stroke-width:2.4;transition:transform .25s var(--sp);transform:rotate(90deg)}.fold[aria-expanded=true] .ch{transform:rotate(-90deg)}
+.fd{padding-bottom:20px}.fd .gh:first-child{margin-top:2px}
+.sf2{margin:0;font-weight:400}.sf2 button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 4px 0 14px;text-align:start;font-size:16px}.sf2 b{flex:1;font-weight:600;color:var(--l1)}.sf2 .num{color:var(--l2);font-size:15px}.sf2 .ch{width:15px;height:15px;color:#8e8e93;stroke-width:2.4;transform:rotate(90deg);margin-right:1px}.sf2 [aria-expanded=true] .ch{transform:rotate(-90deg)}.fd ul+.sf2{margin-top:6px}
+#log .log p{-webkit-line-clamp:2}
 </style>
 </head>
 <body>
@@ -242,6 +250,7 @@ input[type=date]{appearance:none;-webkit-appearance:none;border:0;background:var
   <section class="rs" id="rs" aria-live="polite"></section>
 </main>
 <main id="log" class="page" hidden></main>
+<main id="more" class="page" hidden></main>
 <main id="search" class="page" hidden><div class="sf"><label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="절 이름이나 지역" aria-label="절 이름이나 지역" autocomplete="off" enterkeyhint="search"></label><button data-act="back">취소</button></div><div id="qr"></div></main>
 <nav id="tab" aria-label="메뉴"><div class="ts glass" id="ts"><a href="#home" data-go="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.2 4.3 6A1.300 1.3 0 0 0 3.5 7.2v11.300a.8.8 0 0 0 1.1.7L9 17.5l6 2.3 4.7-1.8a1.300 1.3 0 0 0 .8-1.2V5.500a.8.8 0 0 0-1.1-.7L15 6.5 9 4.2ZM9 4.2v13.300M15 6.5v13.300"/></svg>지도</a><a href="#pick" data-go="pick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v2.200M12 19v2.500M9 5h6M9 18.8h6"/><ellipse cx="12" cy="11.9" rx="8.6" ry="6.9"/><path d="M4.800 9Q12 12 19.2 9M4.800 14.8Q12 17.8 19.2 14.8"/></svg>뽑기</a><a href="#log" data-go="log"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.8C10 5.3 7 4.8 4.3 5.1a.9.9 0 0 0-.8.9v11.600c0 .5.5.9 1 .9 2.7-.2 5.5.2 7.5 1.7 2-1.5 4.8-1.9 7.5-1.7.5 0 1-.4 1-.9V6a.9.9 0 0 0-.8-.9C17 4.8 14 5.3 12 6.8Zm0 0v13.400"/></svg>기록</a></div><a class="so glass tap" href="#search" data-go="search" aria-label="절 찾기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a></nav>
 <div id="load" role="status"><svg class="lamp on" viewBox="-12 -12 24 24" aria-hidden="true"><ellipse class="lb" rx="9" ry="7.4"/><path class="lr" d="M-7.6-2.6Q0-.4 7.6-2.6M-7.6 2.6Q0 4.8 7.6 2.6"/><path class="lc" d="M-3-9.6H3M-3 9.6H3"/></svg><span id="loadt">등불을 준비하고 있어요</span></div>
@@ -267,7 +276,7 @@ const KEY='angabonjeol.v1';
 let S={},dirty=new Set(),col=null,pushing=false,okd=false,denied=false;
 /* 주소 끝에 ?test=500 이 붙으면 시험용: 실제 기록과 다른 칸에 저장한다 */
 const TEST=window.HOSTED?new URLSearchParams(location.search).get('test'):null;
-const ls={get(k){if(TEST!=null)k='test:'+k;try{return localStorage.getItem(k)}catch{return null}},set(k,v){if(TEST!=null)k='test:'+k;try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}}};
+const ls={get(k){if(TEST!=null)k='test'+TEST+':'+k;try{return localStorage.getItem(k)}catch{return null}},set(k,v){if(TEST!=null)k='test'+TEST+':'+k;try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}}};
 try{const o=JSON.parse(ls.get(KEY)||'{}');S=o.recs||{};dirty=new Set(o.dirty||[])}catch{}
 const norm=r=>({v:!!r?.v,at:String(r?.at||''),notes:(Array.isArray(r?.notes)?r.notes:[]).map(n=>({id:String(n.id),date:String(n.date||''),text:String(n.text||'')})),u:+r?.u||0});
 const rec=id=>S[id]?norm(S[id]):norm();
@@ -278,11 +287,11 @@ const LOCAL='기록은 지금 쓰는 이 브라우저에만 저장됩니다. 방
 async function push(){
   if(!col||pushing)return;pushing=true;
   try{for(const id of [...dirty]){const r=S[id],u=r.u;await col.doc(id).set(r);okd=true;if(S[id].u===u)dirty.delete(id);persist()}}
-  catch(e){if(!okd){denied=true;col=null;if($('saved'))$('saved').textContent=LOCAL}else toast('계정에 저장하지 못했어요. 이 기기에는 남아 있어요',['다시 시도',push])}
+  catch(e){if(!okd){denied=true;col=null;(SAVED=LOCAL,$('saved')&&($('saved').textContent=LOCAL))}else toast('계정에 저장하지 못했어요. 이 기기에는 남아 있어요',['다시 시도',push])}
   pushing=false;
 }
 async function connect(){
-  const say=t=>{const e=$('saved');if(e)e.textContent=t};
+  const say=t=>{SAVED=t;const e=$('saved');if(e)e.textContent=t};
   say(LOCAL);
   try{
     if(!window.claude?.use)return;
@@ -429,7 +438,10 @@ const shareAct={
   mineit(b){const k=b.dataset.k,p=PP.p[k],was=JSON.stringify({S,PP});for(const [id,r] of Object.entries(p.recs))if(r.u>(S[id]?.u||0)){S[id]=norm(r);dirty.add(id)}
     PP.me={id:k,name:p.name};PP.sent=0;delete PP.p[k];logWho='';savePeople();persist();push();close();refresh();toast(`${p.name}의 기록을 내 기록으로 바꿨어요`,['되돌리기',()=>undoTo(was)])},
   drop(b){const k=b.dataset.k,o=PP.p[k];delete PP.p[k];savePeople();close();refresh();toast(`${o.name}의 기록을 뺐어요`,['되돌리기',()=>{PP.p[k]=o;savePeople();refresh()}])},
-  lw(b){logWho=b.dataset.w;drawLog()},
+  lw(b){logWho=b.dataset.w;fold={date:null,area:null};sub={};drawLog()},
+  lb(b){if(logBy===b.dataset.b)return;logBy=b.dataset.b;ls.set('logBy',logBy);drawLog()},
+  fs(b){sub[b.dataset.k]=b.getAttribute('aria-expanded')!=='true';const k=b.dataset.k,P=$('log');drawLog();[...P.querySelectorAll('[data-act=fs]')].find(x=>x.dataset.k===k)?.focus({preventScroll:true})},
+  fo(b){const k=b.dataset.k,O=fold[logBy],P=$('log');O.has(k)?O.delete(k):O.add(k);drawLog();const e=[...P.querySelectorAll('.fold')].find(x=>x.dataset.k===k),y=e.parentElement.getBoundingClientRect().top-P.getBoundingClientRect().top;if(y<0)P.scrollTop+=y;e.focus({preventScroll:true})},
 };
 let logWho='';
 
@@ -469,13 +481,18 @@ async function link(code,onget,onfail,wait){
 /* 내 QR 보여주기 */
 async function qrSheet(){
   if(!PP.me?.name)return nameSheet('qr');
-  const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>QA[x%32]).join('');let data='',n=pending().length,big=false;
+  /* 번호는 하루 동안 그대로 둔다: QR을 캡처해 두고 화면을 다시 열어도 쓸 수 있게 */
+  let code='';try{const o=JSON.parse(ls.get('qr')||'{}');if(Date.now()-o.t<864e5)code=o.c}catch{}
+  if(!code){code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>QA[x%32]).join('');ls.set('qr',JSON.stringify({c:code,t:Date.now()}))}
+  let data='',n=pending().length,big=false;
   try{const b=await zip(parcel(base()));if(b.length<=(navigator.onLine?450:1000))data=b45(b);else big=true}catch{big=true}
   modal(`<div class="mh"><button data-act="mx">닫기</button><h2 id="mt">QR로 주고받기</h2><span></span></div><div class="qrb" id="qrb" role="img" aria-label="상대방이 찍을 QR"></div><p class="qrc">카메라가 안 되면 번호 <b>${show8(code)}</b></p><p class="qst" id="qst" role="status">상대방 앱에서 '상대방 QR 찍기'로 이 화면을 비춰 주세요.</p><div class="snd"><button class="big tap" data-act="qcam">상대방 QR 찍기</button></div>`,{end:endQ});const me=mo;
   try{const {qr}=await qlib();if(mo!==me)return;$('qrb').innerHTML=qr(`J1:${code}:${data}`)}catch{if(mo===me)qst('QR을 만들지 못했어요. 앱을 껐다 켜 주세요.',1);return}
   if(big&&!navigator.onLine)qst('기록이 많아 QR 한 장에 담지 못했어요. 인터넷에 연결하고 다시 열어 주세요.',1);
-  link(code,r=>{if(mo===me)qrDone(r,'서로 주고받는 중이에요…')},()=>{},0);
+  (me.again=()=>link(code,r=>{if(mo===me)qrDone(r,'서로 주고받는 중이에요…')},()=>{},0))();
 }
+/* 다른 앱에 다녀오면 휴대폰이 연결을 끊어 두므로, 돌아왔을 때 다시 잇는다 */
+let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}if(mo?.again&&Date.now()-away>1500&&!(Q?.got&&Q.ok))mo.again()});
 const recList=r=>`<ul class="gr">${r.hit.map(id=>{const t=ID[id],q=r.p.recs[id];return `<li><a class="row" href="#${id}" data-go="${id}">${lamp(q.v)}<span class="in"><span class="tx"><b>${esc(t.n)}</b><small>${esc(gn(t))}${last(q)?', '+fd(last(q)):''}</small></span>${CH}</span></a></li>`}).join('')}</ul>`;
 function qrDone(r,st){
   refresh();if(r.own){modal(`<div class="mh"><span></span><h2 id="mt">내 기록이에요</h2><button data-act="mx">완료</button></div><p class="qst" id="qst">두 휴대폰이 같은 사람의 기록을 쓰고 있어요. 상대방 휴대폰에서 다시 해 주세요.</p>`,{end:endQ});return}
@@ -485,7 +502,7 @@ function qrDone(r,st){
 const retry=t=>{qst(t,1);if($('qmore'))$('qmore').innerHTML='<div class="snd" style="margin-top:12px"><button class="big g tap" data-act="qr">내 QR 보여주기</button></div>'};
 function qrWait(code){
   modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">연결하는 중</h2><span></span></div><div class="qrw">${lamp(true)}</div><p class="qst" id="qst" role="status">두 휴대폰을 잇고 있어요. 상대방 화면의 QR을 닫지 말고 잠시 기다려 주세요.</p><div class="snd" id="qmore" hidden><button class="big tap" data-act="qcam">다시 찍기</button><button class="big g tap" data-act="snds">카톡으로 보내기</button></div>`,{end:endQ});const me=mo;
-  link(code,r=>{if(mo===me)qrDone(r,'서로 주고받는 중이에요…')},why=>{if(mo!==me)return;qst({1:'인터넷이 안 되거나 지금 쓰는 와이파이가 연결을 막고 있어요. 다른 인터넷으로 바꾸거나 카톡으로 보내 주세요.',2:'상대방을 찾지 못했어요. 상대방 화면에 QR이 떠 있는지 보고 다시 찍어 주세요.',3:'두 휴대폰의 통신망이 서로 막고 있어요. 같은 와이파이에 연결하고 다시 찍어 주세요.'}[why],1);$('qmore').hidden=false},30000);
+  (me.again=()=>{$('qmore').hidden=true;qst('두 휴대폰을 잇고 있어요. 상대방 화면의 QR을 닫지 말고 잠시 기다려 주세요.');link(code,r=>{if(mo===me)qrDone(r,'서로 주고받는 중이에요…')},why=>{if(mo!==me)return;qst({1:'인터넷이 안 되거나 지금 쓰는 와이파이가 연결을 막고 있어요. 다른 인터넷으로 바꾸거나 카톡으로 보내 주세요.',2:'상대방을 찾지 못했어요. 상대방 화면에 QR이 떠 있는지 보고 다시 찍어 주세요.',3:'두 휴대폰의 통신망이 서로 막고 있어요. 같은 와이파이에 연결하고 다시 찍어 주세요.'}[why],1);$('qmore').hidden=false},45000)})();
 }
 async function qrRead(t){
   const m=/^J1:([2-9A-Z]{8}):([\s\S]*)$/.exec(t);if(!m){return false}
@@ -730,20 +747,29 @@ function noteSheet(nid){
 }
 
 /* ---------- 기록 ---------- */
+let logBy=ls.get('logBy')==='area'?'area':'date',fold={date:null,area:null},sub={},SAVED='';
+/* 기록: 연도나 지역으로 접어 두고, 펼친 것만 그린다 */
 function drawLog(){
   const F=Object.entries(PP.p);if(logWho&&logWho!=='me'&&!PP.p[logWho])logWho='';
   const B=[['me',myName(),S],...F.map(([k,p])=>[k,p.name,p.recs])].filter(b=>!logWho||b[0]===logWho);
-  const L=B.flatMap(([k,nm,R])=>Object.entries(R).filter(([id,r])=>ID[id]&&(r.v||r.notes?.length)).map(([id,r])=>[ID[id],norm(r),F.length?nm:'',k])).sort((a,b)=>last(b[1]).localeCompare(last(a[1]))||b[1].u-a[1].u),n=cnt(T),Y={};
-  for(const x of L)(Y[last(x[1]).slice(0,4)||'날짜 없음']??=[]).push(x);
-  const sv=$('saved')?.textContent||'',W=[['','전체'],['me',myName()],...F.map(([k,p])=>[k,p.name])];
-  $('log').innerHTML=`<h1 class="lt" style="margin:0 4px 16px">기록</h1><div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><b style="font-weight:600">${F.length?'함께 ':''}${nf(n)}곳에 등을 켰어요</b><span class="num" style="font-size:15px;color:var(--l2)">남은 절 ${nf(T.length-n)}곳</span></div>${bar(n,T.length)}</div>
+  const L=B.flatMap(([k,nm,R])=>Object.entries(R).filter(([id,r])=>ID[id]&&(r.v||r.notes?.length)).map(([id,r])=>[ID[id],norm(r),F.length?nm:'',k])).sort((a,b)=>last(b[1]).localeCompare(last(a[1]))||b[1].u-a[1].u),n=cnt(T);
+  const W=[['','전체'],['me',myName()],...F.map(([k,p])=>[k,p.name])],area=logBy==='area',by=(l,f)=>{const o=new Map();for(const x of l){const k=f(x);o.has(k)||o.set(k,[]);o.get(k).push(x)}return o},uq=l=>new Set(l.map(x=>x[0].id)).size;
+  const row=([t,r,nm])=>{const m=[...r.notes].sort((a,b)=>b.date.localeCompare(a.date))[0],sub=[area?'':gn(t),nm].filter(Boolean).join(', ');return `<li><a class="row" href="#${t.id}" data-go="${t.id}">${lamp(r.v)}<span class="in"><span class="tx"><b>${esc(t.n)}<time>${area&&last(r)?last(r).slice(2,10).replaceAll('-','.'):fd(last(r))}</time></b>${sub?`<small>${esc(sub)}</small>`:''}${m?`<p>${esc(m.text)}</p>`:''}</span></span></a></li>`};
+  let G=area?by(L,x=>x[0].s):by(L,x=>last(x[1]).slice(0,4)||'날짜 없음');if(area)G=new Map(Object.keys(SL).filter(k=>G.has(k)).map(k=>[k,G.get(k)]));
+  const O=L.length?fold[logBy]??=new Set(L.length<=12?G.keys():area?[]:[...G.keys()].slice(0,1)):new Set;
+  const inner=(k,l)=>[...(area?[...by(l,x=>x[0].g)].sort((a,b)=>a[0].localeCompare(b[0],'ko')):by(l,x=>last(x[1]).slice(0,7)))].map(([h,q],i)=>{const key=logBy+k+h,on=sub[key]??(l.length<=20||i===0);return `<h3 class="sf2"><button data-act="fs" data-k="${esc(key)}" aria-expanded="${on}"><b>${area?esc(h):h?+h.slice(5)+'월':'날짜 없음'}</b><span class="num">${area?`${nf(uq(q))}/${nf(T.filter(t=>t.s===k&&t.g===h).length)}`:`${nf(uq(q))}곳`}</span>${CH}</button></h3>${on?`<ul class="gr log">${q.map(row).join('')}</ul>`:''}`}).join('');
+  $('log').innerHTML=`<div class="hdr"><h1 class="lt">기록</h1>${window.HOSTED?`<button class="cir glass tap" data-act="qr" aria-label="QR로 주고받기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 16h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg></button>`:''}<a class="cir glass tap" href="#more" data-go="more" aria-label="함께 보기와 설정"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></a></div><div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><b style="font-weight:600">${F.length?'함께 ':''}${nf(n)}곳에 등을 켰어요</b><span class="num" style="font-size:15px;color:var(--l2)">남은 절 ${nf(T.length-n)}곳</span></div>${bar(n,T.length)}</div>
   ${F.length?`<div class="sg" role="group" aria-label="누구의 기록" style="--n:${W.length};--i:${W.findIndex(w=>w[0]===logWho)};margin-top:14px">${W.map(w=>`<button data-act="lw" data-w="${esc(w[0])}" aria-pressed="${w[0]===logWho}">${esc(w[1])}</button>`).join('')}</div>`:''}
-  ${Object.keys(Y).sort().reverse().map(y=>`<h2 class="sec">${/^\d/.test(y)?y+'년':y}</h2><ul class="gr log">${Y[y].map(([t,r,nm])=>{const m=[...r.notes].sort((a,b)=>b.date.localeCompare(a.date))[0];return `<li><a class="row" href="#${t.id}" data-go="${t.id}">${lamp(r.v)}<span class="in"><span class="tx"><b>${esc(t.n)}<time>${fd(last(r))}</time></b><small>${esc(gn(t))}${nm?`, ${esc(nm)}`:''}</small>${m?`<p>${esc(m.text)}</p>`:''}</span></span></a></li>`}).join('')}</ul>`).join('')||'<p style="padding:44px 24px;text-align:center;color:var(--l2)">다녀온 절에 등을 켜면 여기에 모여요.</p>'}
+  ${L.length?`<div class="sg" role="group" aria-label="보는 순서" style="--n:2;--i:${area?1:0};margin-top:10px"><button data-act="lb" data-b="date" aria-pressed="${!area}">날짜순</button><button data-act="lb" data-b="area" aria-pressed="${area}">지역순</button></div><div class="folds">`:''}
+  ${[...G].map(([k,l])=>`<section><button class="fold" data-act="fo" data-k="${esc(k)}" aria-expanded="${O.has(k)}"><b>${/^\d/.test(k)?k+'년':esc(k)}</b><span class="num">${area?`${nf(uq(l))}/${nf(T.filter(t=>t.s===k).length)}`:`${nf(uq(l))}곳`}</span>${CH}</button>${O.has(k)?`<div class="fd">${inner(k,l)}</div>`:''}</section>`).join('')||'<p style="padding:44px 24px;text-align:center;color:var(--l2)">다녀온 절에 등을 켜면 여기에 모여요.</p>'}${L.length?'</div>':''}`;
+}
+/* 함께 보기와 설정 */
+function drawMore(){
+  $('more').innerHTML=`<div class="hdr"><button class="cir glass tap" data-act="back" aria-label="뒤로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.3"><path d="m14.500 5-7 7 7 7"/></svg></button><h1>함께 보기와 설정</h1><span style="width:44px"></span></div>
   ${together()}
   ${TEST!=null?`<h2 class="sec">시험용 화면</h2><div class="gr"><button class="row" data-act="tend"><span class="in"><span class="tx"><b>시험 끝내기</b><small>시험 기록만 지우고 내 화면으로 돌아가요</small></span>${CH}</span></button></div>`:''}<h2 class="sec">설정</h2><div class="gr"><button class="row" role="switch" aria-checked="${big}" data-act="lg"><span class="in"><span class="tx"><b>글자 크게</b></span><span class="sw"></span></span></button>${window.HOSTED&&!alone()?`<button class="row" data-act="guide"><span class="in"><span class="tx"><b>홈 화면에 추가하는 방법</b></span>${CH}</span></button>`:''}</div>
-  <h2 class="sec">백업</h2><div class="gr"><button class="row" data-act="bout"><span class="in"><span class="tx"><b>기록 내보내기</b></span>${CH}</span></button><button class="row" data-act="bin"><span class="in"><span class="tx"><b>기록 불러오기</b></span>${CH}</span></button></div><p class="foot" id="saved"></p>
+  <h2 class="sec">백업</h2><div class="gr"><button class="row" data-act="bout"><span class="in"><span class="tx"><b>기록 내보내기</b></span>${CH}</span></button><button class="row" data-act="bin"><span class="in"><span class="tx"><b>기록 불러오기</b></span>${CH}</span></button></div><p class="foot" id="saved">${esc(SAVED)}</p>
   <p class="foot" style="margin-top:14px">절 목록은 문화체육관광부 전통사찰 현황(2026년 6월)의 지정 사찰과 한국관광공사 관광정보의 일반 사찰을 합친 것으로, 전국의 모든 절이 들어 있지는 않아요. 경계는 통계청 2018년 자료, 고속도로는 © OpenStreetMap 기여자 자료입니다.</p>`;
-  $('saved').textContent=sv;
 }
 
 /* ---------- 검색 ---------- */
@@ -891,7 +917,7 @@ const act={
   async bfile(){try{if(await saveFile(mo.f))close()}catch{toast('파일로 저장하지 못했어요. 복사하기를 눌러 주세요')}},
   async bcopy(){if(await copy(mo.t))close(),toast('복사했어요. 메모나 카톡에 붙여 넣어 두세요')},
   bin(){takeSheet('기록 불러오기',"내보내 둔 기록을 복사하거나 파일로 준비해 주세요. 지금 기록에 더해지고, 같은 절은 더 최근 기록이 남아요.")},
-  hello(){ls.set('hello','1');close()},tend(){for(const k of Object.keys(localStorage))if(k.startsWith('test:'))localStorage.removeItem(k);location.href='./'},guide(){guide()},
+  hello(){ls.set('hello','1');close()},tend(){for(const k of Object.keys(localStorage))if(/^test[^:]*:/.test(k))localStorage.removeItem(k);location.href='./'},guide(){guide()},
   async ins(){const e=window.BIP;if(!e)return;window.BIP=null;e.prompt();const r=await e.userChoice;if(r.outcome==='accepted'){ls.set('hello','1');close();toast('설치하고 있어요. 이제 홈 화면의 등불 아이콘으로 열어 주세요')}else if($('ins'))$('ins').hidden=true},
   ...shareAct,
   lg(b){big=!big;ls.set('big',big?'1':null);document.documentElement.classList.toggle('lg',big);b.setAttribute('aria-checked',big)},
@@ -909,7 +935,7 @@ async function tryout(){if(TEST==='500'&&!Object.keys(S).length){try{await resto
 function welcome(){if(TEST!=null)return void tryout();if(window.HOSTED&&!alone()&&!ls.get('hello')&&/iPhone|iPad|Android/i.test(UA))guide()}
 
 /* ---------- 화면 이동 ---------- */
-const V=['home','region','temple','pick','log','search'],DEP={home:0,pick:0,log:0,search:0,region:1,temple:2},pos={};let hist=0,isBack=false;
+const V=['home','region','temple','pick','log','search','more'],DEP={home:0,pick:0,log:0,search:0,region:1,more:1,temple:2},pos={};let hist=0,isBack=false;
 function go(h){const c=location.hash.slice(1)||'home';if(h===c){if(h==='pick')resetPick();else view().scrollTo({top:0,behavior:quiet.matches?'auto':'smooth'});return}isBack=false;hist++;location.hash=h}
 addEventListener('popstate',()=>{});
 function route(){
@@ -919,13 +945,13 @@ function route(){
   for(const i of V){$(i).hidden=i!==v;$(i).classList.remove('push','pop')}
   if(was.view&&(DEP[v]||DEP[was.view])&&v!==was.view)$(v).classList.add(bk||DEP[v]<DEP[was.view]?'pop':'push');
   if(v!=='pick')stopPick();
-  const ti={home:0,region:0,pick:1,log:2}[v]??(v==='temple'?({pick:1,log:2}[stack.findLast(x=>['home','pick','log'].includes(x))]??0):-1);
+  const ti={home:0,region:0,pick:1,log:2,more:2}[v]??(v==='temple'?({pick:1,log:2}[stack.findLast(x=>['home','pick','log'].includes(x))]??0):-1);
   $('ts').style.setProperty('--i',Math.max(0,ti));$('ts').style.setProperty('--o',ti<0?0:1);[...$('ts').children].forEach((a,i)=>i===ti?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(v==='home')drawHome();if(v==='region')drawRegion(BY[h]);if(v==='temple')drawTemple(h,!bk);if(v==='log')drawLog();if(v==='search'){find();if(!bk)$('q').focus({preventScroll:true})}if(v==='pick')openPick();
+  if(v==='home')drawHome();if(v==='region')drawRegion(BY[h]);if(v==='temple')drawTemple(h,!bk);if(v==='log')drawLog();if(v==='more')drawMore();if(v==='search'){find();if(!bk)$('q').focus({preventScroll:true})}if(v==='pick')openPick();
   $(v).scrollTop=bk||v==='log'?pos[h]||0:0;$(v).scrollLeft=0;
 }
 const stack=[];
-function refresh(){const v=cur.view;if(v==='home')drawHome();else if(v==='region')drawRegion(R.s);else if(v==='log')drawLog();else if(v==='search')find();else if(v==='pick')pickUI();else if(v==='temple'&&cur.stale&&!mo&&document.activeElement?.id!=='vat')drawTemple(cur.id)}
+function refresh(){const v=cur.view;if(v==='home')drawHome();else if(v==='region')drawRegion(R.s);else if(v==='log')drawLog();else if(v==='more')drawMore();else if(v==='search')find();else if(v==='pick')pickUI();else if(v==='temple'&&cur.stale&&!mo&&document.activeElement?.id!=='vat')drawTemple(cur.id)}
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(a){act[a.dataset.act](a,e);return}
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
