@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="안가본절">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>window.HOSTED="2026.12.31 23:38";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
+<script>window.HOSTED="2027.01.01 15:05";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
 <style>
 @font-face{font-family:Pretendard;font-weight:400 500;font-display:swap;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}
 @font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}
@@ -1050,10 +1050,11 @@ const act={
 /* ---------- 처음 열 때(따로 올린 주소에서만): 홈 화면에 추가 안내 ---------- */
 const alone=()=>matchMedia('(display-mode:standalone)').matches||!!navigator.standalone,UA=navigator.userAgent;
 function guide(){
-  const w=/iPhone|iPad/i.test(UA)?['화면 아래나 위의 <b>공유</b> 버튼을 눌러요.','<b>홈 화면에 추가</b>를 골라요.']:/SamsungBrowser/i.test(UA)?['화면 구석의 메뉴 버튼(<b>☰</b> 또는 <b>⋮</b>)을 눌러요.','<b>현재 페이지 추가</b>를 눌러요.','<b>웹 앱으로 설치</b>를 골라요. 없으면 <b>홈 화면</b>을 골라요.']:/Android/i.test(UA)?['오른쪽 위 <b>⋮</b> 버튼을 눌러요.','<b>앱 설치</b>나 <b>홈 화면에 추가</b>를 골라요.']:['브라우저 메뉴에서 <b>앱 설치</b>나 <b>홈 화면에 추가</b>를 골라요.'];
-  modal(`<div class="mh"><span></span><h2 id="mt">홈 화면에 추가해 주세요</h2><span></span></div><p style="color:var(--l2);font-size:15px;line-height:22px;margin:0 4px 14px">앱처럼 바로 열리고, 인터넷이 안 되는 산속에서도 쓸 수 있어요. 기록을 남기기 전에 먼저 추가해 주세요.</p><div class="snd" id="ins" style="margin:0 0 14px" ${window.BIP?'':'hidden'}><button class="big tap" data-act="ins">바로 설치하기</button></div><ol class="how">${[...w,'홈 화면의 등불 아이콘으로 열어요.'].map(x=>`<li>${x}</li>`).join('')}</ol><div class="snd"><button class="big g tap" data-act="hello">알겠어요</button></div>`,{});
+  /* 삼성 인터넷은 설치용 앱을 옛 방식으로 만들어 새 갤럭시가 막는 일이 있다: 크롬으로 안내 */
+  const SB=/SamsungBrowser/i.test(UA),here=location.origin+location.pathname,w=/iPhone|iPad/i.test(UA)?['화면 아래나 위의 <b>공유</b> 버튼을 눌러요.','<b>홈 화면에 추가</b>를 골라요.']:SB?['아래 <b>크롬으로 열기</b>를 눌러요.','크롬 오른쪽 위 <b>⋮</b> 버튼을 눌러요.','<b>홈 화면에 추가</b>를 누르고 <b>설치</b>를 골라요.']:/Android/i.test(UA)?['오른쪽 위 <b>⋮</b> 버튼을 눌러요.','<b>앱 설치</b>나 <b>홈 화면에 추가</b>를 골라요.']:['브라우저 메뉴에서 <b>앱 설치</b>나 <b>홈 화면에 추가</b>를 골라요.'];
+  modal(`<div class="mh"><span></span><h2 id="mt">홈 화면에 추가해 주세요</h2><span></span></div><p style="color:var(--l2);font-size:15px;line-height:22px;margin:0 4px 14px">앱처럼 바로 열리고, 인터넷이 안 되는 산속에서도 쓸 수 있어요. 기록을 남기기 전에 먼저 추가해 주세요.</p><div class="snd" id="ins" style="margin:0 0 14px" ${window.BIP&&!SB?'':'hidden'}><button class="big tap" data-act="ins">바로 설치하기</button></div><ol class="how">${[...w,'홈 화면의 등불 아이콘으로 열어요.'].map(x=>`<li>${x}</li>`).join('')}</ol><div class="snd">${SB?`<a class="big tap" style="display:grid;place-items:center;text-decoration:none" href="intent://${here.replace(/^https?:\/\//,'')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome')};end">크롬으로 열기</a>`:''}<button class="big g tap" data-act="hello">알겠어요</button></div>`,{});
 }
-window.onBIP=()=>{if($('ins'))$('ins').hidden=false};
+window.onBIP=()=>{if($('ins')&&!/SamsungBrowser/i.test(UA))$('ins').hidden=false};
 async function tryout(){if(TEST==='500'&&!Object.keys(S).length){try{await restore(await(await fetch('test500.txt')).text());toast('시험용 기록 500곳을 넣었어요. 실제 기록과는 따로예요')}catch{toast('시험용 기록을 불러오지 못했어요')}}}
 function welcome(){if(TEST!=null)return void tryout();if(window.HOSTED&&!alone()&&!ls.get('hello')&&/iPhone|iPad|Android/i.test(UA))guide()}
 
