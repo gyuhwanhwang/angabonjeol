@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="안가본절">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>window.HOSTED="2027.01.01 15:05";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
+<script>window.HOSTED="2027.01.01 17:20";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
 <style>
 @font-face{font-family:Pretendard;font-weight:400 500;font-display:swap;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}
 @font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}
@@ -385,8 +385,8 @@ let LBS;
 /* 이름이 하나뿐인 절은 이름만, 겹치면 지역, 그래도 겹치면 주소까지 적는다. 읽을 때는 셋 다 알아본다 */
 function label(t){if(!LBS){LBS={id:{},of:{}};const F=[x=>x.n,x=>`${x.n} (${gn(x)})`,x=>`${x.n} (${gn(x)}, ${x.a.replace(/[(,].*$/,'').trim().split(/\s+/).slice(2).join(' ')||x.id})`,x=>`${x.n} (${x.id})`];
     for(const f of F){const c={};for(const x of T)(c[f(x)]??=[]).push(x.id);for(const [k,a] of Object.entries(c))if(a.length===1){LBS.id[k]??=a[0];LBS.of[a[0]]??=k}}
-    /* 절을 더하기 전에 보낸 글은 그때 목록의 이름으로 읽는다. 나중에 더한 절은 번호가 w, h, i로 시작한다(더한 차례) */
-    for(const old of [/^i/,/^[ih]/,/^[ihw]/])for(const f of F){const c={};for(const x of T)if(!old.test(x.id))(c[f(x)]??=[]).push(x.id);for(const [k,a] of Object.entries(c))if(a.length===1)LBS.id[k]??=a[0]}for(const [k,id] of Object.entries(MNAME))LBS.id[k]??=id}return t&&LBS.of[t.id]}
+    /* 절을 더하기 전에 보낸 글은 그때 목록의 이름으로 읽는다. 나중에 더한 절은 번호가 w, h, i, j로 시작한다(더한 차례) */
+    for(const old of [/^j/,/^[ji]/,/^[jih]/,/^[jihw]/])for(const f of F){const c={};for(const x of T)if(!old.test(x.id))(c[f(x)]??=[]).push(x.id);for(const [k,a] of Object.entries(c))if(a.length===1)LBS.id[k]??=a[0]}for(const [k,id] of Object.entries(MNAME))LBS.id[k]??=id}return t&&LBS.of[t.id]}
 const hash=L=>{let h=5381;for(const c of L.map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n').normalize('NFC'))h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
 const dot=s=>s.slice(2,10).replaceAll('-','.'),undot=s=>{s=(s||'').replaceAll('.','-');return s.length===8?'20'+s:s};
 function encode(name,id,recs,t,acks){
