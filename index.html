@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="안가본절">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>window.HOSTED="2027.01.02 13:46";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
+<script>window.HOSTED="2027.01.02 14:22";addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.BIP=e;window.onBIP&&onBIP()});if(/KAKAOTALK/i.test(navigator.userAgent))location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);if("serviceWorker" in navigator&&isSecureContext){const w=navigator.serviceWorker,had=!!w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>window.SWR=r).catch(()=>{});w.addEventListener("controllerchange",()=>{if(had){window.NEWV=1;window.onNEW&&onNEW()}})}</script>
 <style>
 @font-face{font-family:Pretendard;font-weight:400 500;font-display:swap;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}
 @font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}
@@ -278,6 +278,9 @@ button.kv{width:calc(100% - 16px);color:#fff;text-align:start;font-size:17px;ali
 .mc{display:inline-flex;height:44px;border-radius:22px;background:rgba(255,179,64,.18);color:#ffc86b}.mc button{color:inherit;background:none;font-size:16px;height:44px;padding:0 4px 0 15px;white-space:nowrap}.mc small{font-size:14px;margin-left:6px;opacity:.8}.mc button+button{padding:0 13px 0 7px}.xx{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;display:block}
 .big.mgo{flex:none;width:100%}.mgo:disabled{opacity:.45}
 .mbx{width:24px;height:24px;border-radius:7px;border:1.6px solid #6b6b70;display:grid;place-items:center;flex:none;margin-right:12px}.mbx.y{background:var(--tint);border-color:var(--tint)}.mbx .ck{width:18px;height:18px;color:#241400;stroke-width:3}
+#wa{flex:none;height:56px;margin-top:12px}#wa p{color:var(--l2);font-size:15px;line-height:21px;margin:0 4px}.wa{display:flex;align-items:center;gap:10px;height:56px;border-radius:18px;background:var(--cd);padding:0 6px 0 16px}.wa span{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}.wa b{font-size:18px;font-weight:600;flex:none}.wa small{font-size:15px;color:var(--l2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa button{flex:none;display:flex;align-items:center;gap:3px;height:44px;padding:0 8px 0 15px;border-radius:14px;background:var(--tint);color:#1c1100;font-size:16px;font-weight:600;white-space:nowrap}.wa button svg{width:18px;height:18px;color:#1c1100;stroke-width:2.4}
+#wa+.msel{margin-top:10px}.mc{background:#2c2c2e;color:#d1d1d6}.mc.a{background:rgba(255,179,64,.2);color:#ffc86b}
 </style>
 </head>
 <body>
@@ -986,24 +989,30 @@ function pickUI(){
 const CK='<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const XX='<svg class="xx" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>',BX=v=>`<span class="mbx ${v?'y':''}">${v?CK:''}</span>`;
 /* 지도에서 지역을 눌러 켠다. D 는 정하기 전의 고른 것 */
-let D={};
+let D={},DA='';
+/* 그 지역에 있는 단위만 말한다: 서울은 구, 대구는 군·구, 경북은 시·군 */
+const unit=s=>{const k=new Set(guns(s).map(g=>g.slice(-1)));return ['시','군','구'].filter(x=>k.has(x)).join('·')},gtx=s=>D[s].length>2?D[s][0]+' 외 '+(D[s].length-1)+'곳':D[s].join(', ')||'전체';
 function whereSheet(keep){
   if(!keep)D=JSON.parse(JSON.stringify(W));const H=Math.round(ky(33.58));
-  modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">어디서 뽑을까요?</h2><button data-act="wclr" id="wc">지우기</button></div><div class="mmap"><svg viewBox="0 0 390 ${H}" id="mm" role="group" aria-label="지역 고르기">${PR.map(p=>`<g data-s="${p.s}" role="checkbox" tabindex="0" aria-label="${p.s}"><path class="ld" d="${shape(p)}"/></g>`).join('')}<g class="mt">${PR.map(p=>`<text data-s="${p.s}" x="${kx(LB[p.s][0])}" y="${ky(LB[p.s][1])+5}">${p.s}</text>`).join('')}</g></svg></div><div class="msel" id="ms" aria-live="polite"></div><button class="big mgo" data-act="wok" id="wo"></button>`,{w:1});
+  modal(`<div class="mh"><button data-act="mx">취소</button><h2 id="mt">어디서 뽑을까요?</h2><button data-act="wclr" id="wc">지우기</button></div><div class="mmap"><svg viewBox="0 0 390 ${H}" id="mm" role="group" aria-label="지역 고르기">${PR.map(p=>`<g data-s="${p.s}" role="checkbox" tabindex="0" aria-label="${p.s}"><path class="ld" d="${shape(p)}"/></g>`).join('')}<g class="mt">${PR.map(p=>`<text data-s="${p.s}" x="${kx(LB[p.s][0])}" y="${ky(LB[p.s][1])+5}">${p.s}</text>`).join('')}</g></svg></div><div id="wa" aria-live="polite"></div><div class="msel" id="ms"></div><button class="big mgo" data-act="wok" id="wo"></button>`,{w:1});
   const m=$('mm');m.onclick=e=>{let s=e.target.closest('[data-s]')?.dataset.s;
     /* 작은 곳도 잘 눌리게: 이름 가까이를 누르면 그 이름의 지역으로 친다 */
     if(e.detail){const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.getScreenCTM().inverse()),k=m.getScreenCTM().a;let b=26/k;for(const o in LB){const d=Math.hypot(kx(LB[o][0])-q.x,ky(LB[o][1])-q.y);if(d<b){b=d;s=o}}}
-    if(s){D[s]?delete D[s]:D[s]=[];whereUI();const c=D[s]&&$('ms').querySelector(`[data-s="${s}"]`)?.parentNode;if(c){const b=$('ms');b.scrollLeft+=c.getBoundingClientRect().left-b.getBoundingClientRect().left-(b.clientWidth-c.offsetWidth)/2}}};
-  m.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){const s=e.target.dataset?.s;if(s){e.preventDefault();D[s]?delete D[s]:D[s]=[];whereUI()}}};
+    if(s){flipW(s);const c=D[s]&&$('ms').querySelector(`[data-s="${s}"]`)?.parentNode;if(c){const b=$('ms');b.scrollLeft+=c.getBoundingClientRect().left-b.getBoundingClientRect().left-(b.clientWidth-c.offsetWidth)/2}}};
+  m.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){const s=e.target.dataset?.s;if(s){e.preventDefault();flipW(s)}}};
   whereUI()}
+const flipW=s=>{if(D[s])delete D[s];else{D[s]=[];DA=s}whereUI()};
 function whereUI(){const k=Object.keys(SL).filter(s=>D[s]),n=poolOf(D).length,m=$('mm');
   for(const e of m.querySelectorAll('[data-s]')){const v=D[e.dataset.s];e.classList.toggle('y',!!v);e.classList.toggle('h',!!v?.length);if(e.tagName==='g')e.setAttribute('aria-checked',!!v)}
   for(const e of m.querySelectorAll('g.y'))m.insertBefore(e,m.querySelector('.mt'));
   $('wc').style.visibility=k.length?'':'hidden';
-  $('ms').innerHTML=k.length?k.map(s=>`<span class="mc"><button ${s==='세종'?'disabled':`data-act="wgun" data-s="${s}" aria-label="${s}, 시군구 고르기"`}>${s}${s==='세종'?'':`<small>${D[s].length?esc(D[s].length>2?D[s][0]+' 외 '+(D[s].length-1)+'곳':D[s].join(', ')):'전체'}</small>`}</button><button data-act="wdel" data-s="${s}" aria-label="${s} 빼기">${XX}</button></span>`).join(''):'<p>지도를 눌러 여러 곳을 골라 보세요.<br>고르지 않으면 전국에서 뽑아요.</p>';
+  /* 방금 켠 지역: 안쪽까지 좁힐 수 있다는 것을 버튼으로 보여 준다 */
+  if(!D[DA])DA=k[k.length-1]||'';const u=DA&&DA!=='세종'?unit(DA):'';
+  $('wa').innerHTML=DA?`<div class="wa"><span><b>${DA}</b><small>${esc(gtx(DA))}</small></span>${u?`<button data-act="wgun" data-s="${DA}">${u} 고르기${CH}</button>`:''}</div>`:'<p>지도를 눌러 여러 곳을 골라 보세요.<br>고르지 않으면 전국에서 뽑아요.</p>';
+  $('ms').innerHTML=k.map(s=>`<span class="mc ${s===DA?'a':''}"><button data-act="wact" data-s="${s}" aria-pressed="${s===DA}">${s}${D[s].length?`<small>${esc(gtx(s))}</small>`:''}</button><button data-act="wdel" data-s="${s}" aria-label="${s} 빼기">${XX}</button></span>`).join('');
   $('wo').textContent=(k.length?k.length>1?`${k.length}개 지역, `:k[0]+', ':'전국, ')+(n?`${nf(n)}곳으로 정하기`:'모두 다녀왔어요');$('wo').disabled=!n}
 /* 시군구도 여러 곳 */
-function gunSheet(s){const a=of(s);modal(`<div class="mh"><span></span><h2 id="mt">${s}</h2><button data-act="wback">완료</button></div><div class="bs"><ul class="gr" id="gunl" data-s="${s}">${['',...guns(s)].map(g=>`<li><button class="row" role="checkbox" data-act="wg" data-g="${esc(g)}"><span class="in" style="min-height:52px"><span class="bxs"></span><span class="tx"><b>${g?esc(g):s+' 전체'}</b></span><span class="num">${nf(left(g?a.filter(t=>t.g===g):a))}곳</span></span></button></li>`).join('')}</ul></div>`,{w:1});gunUI()}
+function gunSheet(s){DA=s;const a=of(s);modal(`<div class="mh"><span></span><h2 id="mt">${s} ${unit(s)}</h2><button data-act="wback">완료</button></div><div class="bs"><ul class="gr" id="gunl" data-s="${s}">${['',...guns(s)].map(g=>`<li><button class="row" role="checkbox" data-act="wg" data-g="${esc(g)}"><span class="in" style="min-height:52px"><span class="bxs"></span><span class="tx"><b>${g?esc(g):s+' 전체'}</b></span><span class="num">${nf(left(g?a.filter(t=>t.g===g):a))}곳</span></span></button></li>`).join('')}</ul></div>`,{w:1});gunUI()}
 function gunUI(){const s=$('gunl').dataset.s;for(const b of $('gunl').querySelectorAll('button')){const g=b.dataset.g,v=g?D[s].includes(g):!D[s].length;b.setAttribute('aria-checked',v);b.querySelector('.bxs').innerHTML=BX(v)}}
 function gunTap(g){const s=$('gunl').dataset.s,a=D[s];if(!g)D[s]=[];else if(a.includes(g))D[s]=a.filter(x=>x!==g);else D[s]=[...a,g].sort((x,y)=>x.localeCompare(y,'ko'));if(D[s].length===guns(s).length)D[s]=[];gunUI()}
 /* 소리: 목탁과 범종 */
@@ -1205,7 +1214,7 @@ const act={
   glim(){glimSheet()},gset(b){ls.set('glim',b.dataset.k==='a'?null:b.dataset.k);radio(b);glimPrev()},
   home(){setHome(isH(cur.id)?'':cur.id)},
   lg(b){big=!big;ls.set('big',big?'1':null);document.documentElement.classList.toggle('lg',big);b.setAttribute('aria-checked',big)},
-  where(){whereSheet()},wclr(){D={};whereUI()},wdel(b){delete D[b.dataset.s];whereUI()},wgun(b){gunSheet(b.dataset.s)},wg(b){gunTap(b.dataset.g)},wback(){whereSheet(1)},wok(){W=D;ls.set('where',Object.keys(W).length?JSON.stringify(W):null);close();pickUI()},
+  where(){whereSheet()},wclr(){D={};whereUI()},wdel(b){delete D[b.dataset.s];whereUI()},wact(b){DA=b.dataset.s;const x=$('ms').scrollLeft;whereUI();$('ms').scrollLeft=x},wgun(b){gunSheet(b.dataset.s)},wg(b){gunTap(b.dataset.g)},wback(){whereSheet(1)},wok(){W=D;ls.set('where',Object.keys(W).length?JSON.stringify(W):null);close();pickUI()},
   inc(){inc=!inc;ls.set('inc',inc?'1':null);pickUI()},draw(){startPick()},again(){resetPick();startPick()},snd(){sound=!sound;ls.set('sound',sound?'1':'0');sndIcon()},scope(){resetPick();whereSheet()},
 };
 
